@@ -54,6 +54,8 @@ const EMPTY: MatchState = {
   config: null, steps: [], at: 0, touch: null, aim: null, thinking: false, paused: false, branches: [], via: "jump",
 };
 const MAX_BRANCHES = 4;
+/** Two bots can go on forever by putting a card back into the deck each turn. Every so many turns they stop and wait. */
+const WATCH_TURNS = 60;
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 export const randomSeed = (): string => String(crypto.getRandomValues(new Uint32Array(1))[0]);
@@ -197,6 +199,12 @@ export class Match {
       steps: [...steps.slice(0, at + 1), next], at: at + 1, branches: kept,
       touch: touchOf(next), aim: null, paused: false, thinking: false, via: "move",
     });
+    if (this.watching && next.all.turn > here.all.turn && next.all.turn % WATCH_TURNS === 0) {
+      this.run++;
+      this.state.set({ paused: true });
+      this.onError(`Turn ${next.all.turn}: the bots may be going round in circles. Press Play on to go on.`);
+      return;
+    }
     this.go();
   }
 
