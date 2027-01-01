@@ -1,5 +1,5 @@
 //! JSON for a screen: the table as one player may see it, action labels, events.
-use crate::cards::CardDb;
+use crate::cards::{CardDb, Ty};
 use crate::ctx::Event;
 use crate::state::*;
 use serde_json::{json, Value};
@@ -14,7 +14,7 @@ pub fn view(db: &CardDb, s: &State, viewer: Option<u8>) -> Value {
         if hidden {
             return json!({"uid": k.uid(), "key": null, "hidden": true, "cards": [], "energy": [], "tools": [], "types": [],
                 "conditions": [], "effects": [], "hp": 0, "maxHp": 0, "damage": 0, "retreatCost": 0, "weakness": null,
-                "abilityUsed": false, "abilityOff": false, "isNew": false});
+                "attacks": [], "abilityUsed": false, "abilityOff": false, "isNew": false});
         }
         let d = s.pdef(db, k);
         let max = s.max_hp(db, k);
@@ -43,6 +43,8 @@ pub fn view(db: &CardDb, s: &State, viewer: Option<u8>) -> Value {
                         let n = d.attacks.iter().find(|x| x.fx == Some(a)).map_or("that attack", |x| &x.name);
                         format!("Can't use {n} {when}")
                     }
+                    FxKind::CantUseNumber(i) => format!("Can't use {} {when}", d.attacks.get(i as usize).map_or("that attack", |x| &x.name)),
+                    FxKind::Weak20 => format!("Its attacks do 20 less damage {when}"),
                     FxKind::CantRetreat => format!("Can't retreat {when}"),
                     FxKind::Shield => format!("Protected from attacks {when}"),
                     FxKind::NoBasic => format!("No damage from Basic Pokémon {when}"),
@@ -53,11 +55,15 @@ pub fn view(db: &CardDb, s: &State, viewer: Option<u8>) -> Value {
         json!({
             "uid": k.uid(), "key": d.key, "hidden": false, "cards": cards(&k.cards),
             "hp": (max - k.dmg).max(0), "maxHp": max, "damage": k.dmg, "types": d.types,
-            "energy": k.energy.iter().map(|&i| json!({"iid": i, "key": s.def(db, i).key, "provides": s.provides(db, i)})).collect::<Vec<_>>(),
+            "energy": k.energy.iter().map(|&i| json!({"iid": i, "key": s.def(db, i).key, "provides": s.def(db, i).types[0], "units": units(s.units(db, k, i))})).collect::<Vec<_>>(),
             "tools": cards(&k.tools), "conditions": cond, "effects": fx,
             "retreatCost": s.retreat_cost(db, p, k), "weakness": s.weakness(db, p, k),
             "abilityUsed": k.ab_used, "abilityOff": d.ab.is_some() && s.ab(db, k).is_none(),
             "isNew": s.phase == Phase::Main && k.since == s.turn,
+            "attacks": s.attacks(db, p, k).iter().map(|&(c, n)| {
+                let (d, n) = (db.get(c), n as usize);
+                json!({"key": d.key, "n": n, "name": d.attacks[n].name, "cost": s.attack_cost(db, p, k, d, n)})
+            }).collect::<Vec<_>>(),
         })
     };
     let players: Vec<Value> = (0..2u8)
@@ -87,6 +93,17 @@ pub fn view(db: &CardDb, s: &State, viewer: Option<u8>) -> Value {
         "stadium": s.stadium.map(|(i, o)| json!({"iid": i, "key": s.def(db, i).key, "owner": o})),
         "resolving": s.resolving.map(card), "choice": choice, "players": players,
     })
+}
+
+/// One entry for each Energy: a type, "Any", or types joined with "|".
+fn units(u: Units) -> Vec<String> {
+    const T: [Ty; 8] = [Ty::Grass, Ty::Fire, Ty::Water, Ty::Lightning, Ty::Psychic, Ty::Fighting, Ty::Darkness, Ty::Metal];
+    let name = match u.mask {
+        0 => "Colorless".to_string(),
+        ANY_TYPE => "Any".to_string(),
+        m => T.iter().filter(|t| m & bit(**t) != 0).map(|t| t.name()).collect::<Vec<_>>().join("|"),
+    };
+    vec![name; u.n as usize]
 }
 
 fn option(db: &CardDb, s: &State, o: &Opt) -> Value {
@@ -121,7 +138,8 @@ pub fn label(db: &CardDb, s: &State, a: &Action) -> String {
         Action::Stadium => format!("Use {}", s.stadium.map_or("?", |x| name(x.0))),
         Action::Retreat => "Retreat".into(),
         Action::Attack { n } => {
-            let at = s.pl(s.active).active.as_ref().map(|k| &s.pdef(db, k).attacks[*n as usize]);
+            let at = s.pl(s.active).active.as_ref().and_then(|k| s.attacks(db, s.active, k).get(*n as usize).copied());
+            let at = at.map(|(c, n)| &db.get(c).attacks[n as usize]);
             at.map_or("?".into(), |a| format!("{} {}", a.name, a.shown).trim_end().to_string())
         }
         Action::End => "End turn".into(),

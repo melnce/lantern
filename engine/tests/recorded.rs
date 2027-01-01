@@ -60,7 +60,7 @@ type Row = (String, i32, Vec<String>, usize);
 
 fn rows(t: &T, p: usize) -> (Row, Vec<Row>) {
     let r = |k: &Poke| {
-        let mut e: Vec<String> = k.energy.iter().map(|&i| t.s.provides(db(), i).name()).collect();
+        let mut e: Vec<String> = k.energy.iter().map(|&i| t.s.def(db(), i).types[0].name()).collect();
         e.sort();
         (t.name(k.top()).to_string(), t.s.max_hp(db(), k) - k.dmg, e, k.tools.len())
     };

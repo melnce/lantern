@@ -49,7 +49,7 @@ type Action =
   | { a: "handAbility", card: iid }       // Ability used from the hand (Talonflame ex)
   | { a: "stadium" }                      // use the Stadium in play
   | { a: "retreat" }
-  | { a: "attack", n: 0 | 1 }
+  | { a: "attack", n: number }            // index into the Active Pokémon's `attacks`
   | { a: "end" }
   | { a: "choose", i: number }            // answer the open choice
   | { a: "done" }                         // stop picking / decline
@@ -81,7 +81,11 @@ type PlayerView = {
 type Pokemon = {
   uid, key, cards: CardRef[],             // bottom (Basic) first
   hp, maxHp, damage: number, types: string[],
-  energy: (CardRef & { provides: string })[], tools: CardRef[],
+  energy: (CardRef & { provides: string, units: string[] })[], tools: CardRef[],
+                                          // units: what the card gives right now, one entry for each Energy:
+                                          // a type, "Any", or "Psychic|Darkness". Some cards give 2 or 3.
+  attacks: { key, n, name, cost: string[] }[],  // own attacks, then those Mew ex may copy from the Bench.
+                                          // key and n say where the attack is printed. cost is what it costs now.
   conditions: ("poisoned"|"burned"|"asleep"|"paralyzed"|"confused")[],
   effects: string[],                      // e.g. "Can't attack this turn"
   retreatCost: number, weakness: string | null, abilityUsed: boolean, abilityOff: boolean,
@@ -97,6 +101,8 @@ type Option =
   | { t: "energy", iid, key, uid } | { t: "attack", key, n, name }
   | { t: "text", text }
 ```
+
+An `energy` option can also name an attached Pokémon Tool (Tool Scrapper, Blowtorch).
 
 `choice.kind`: `take`, `discard`, `attachCard`, `attachTo`, `damage`, `heal`, `promote`, `switchOpp`, `bench`, `energyOff`, `from`, `attack`, `yesNo`, `setupActive`, `setupBench`, `number`, `order`. Use it to decide where to highlight; unknown kinds can always be drawn as a plain list. For a player who may not see it, `options` is empty and `hidden: true` is set.
 
@@ -129,3 +135,9 @@ For a position typed by hand or built in an editor:
 ```
 
 `deck` is a list of keys (top first), or a deck id: then the cards already placed elsewhere are taken out of that list and the rest is shuffled. `prizes` is a number (dealt from the deck) or a list of keys.
+
+## Simplifications
+
+- A tied game is a draw. There is no tiebreaker game.
+- ACE Nullifier (Genesect) also stops attaching ACE SPEC Energy and Tools from the hand.
+- Forest of Vitality also lets Pokémon evolve that came into play by an effect this turn.

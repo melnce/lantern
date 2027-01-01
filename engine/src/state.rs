@@ -2,6 +2,7 @@
 use crate::cards::{Ab, Atk, CardDb, CardDef, CardId, Kind, Tr, Ty};
 use crate::rng::Rng;
 use serde::{Deserialize, Serialize};
+use std::borrow::Cow;
 
 /// One physical card in this game.
 pub type Iid = u8;
@@ -54,6 +55,10 @@ pub enum FxKind {
     NoBasic,
     /// 30 less damage from attacks.
     Less30,
+    /// This Pokémon's own attacks do 20 less damage.
+    Weak20,
+    /// Can't use the attack with this number on its card.
+    CantUseNumber(u8),
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -72,6 +77,12 @@ pub struct Poke {
     pub fx: Vec<Fx>,
     /// The damage that Knocked it Out came from an opponent's attack.
     pub ko_atk: bool,
+    /// Knocked Out by a Tera Pokémon's attack while Briar was in effect.
+    #[serde(default)]
+    pub ko_briar: bool,
+    /// Turn it last moved from the Bench to the Active Spot.
+    #[serde(default)]
+    pub moved: u16,
 }
 
 impl Poke {
@@ -88,6 +99,8 @@ impl Poke {
             ab_used: false,
             fx: vec![],
             ko_atk: false,
+            ko_briar: false,
+            moved: 0,
         }
     }
     pub fn uid(&self) -> Uid {
@@ -112,6 +125,7 @@ impl Poke {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Player {
     pub hand: Vec<Iid>,
     /// Top first.
@@ -136,6 +150,16 @@ pub struct Player {
     pub power_pro: u8,
     pub black_belt: bool,
     pub kieran: bool,
+    pub gladion: bool,
+    pub briar: bool,
+    /// Played a Supporter with "Team Rocket" in its name this turn.
+    pub rocket: bool,
+    /// Like `ko_turn`, for Team Rocket's Pokémon.
+    pub ko_rocket: u16,
+    /// Can't evolve Pokémon from the hand during this turn.
+    pub no_evolve: u16,
+    /// Legacy Energy has worked this game.
+    pub legacy: bool,
     /// This player has searched their deck, so they can work out their Prize cards.
     pub knows_prizes: bool,
 }
@@ -270,6 +294,20 @@ pub fn opp(p: u8) -> u8 {
     1 - p
 }
 
+/// What one attached Energy card provides: `n` Energy, each of any one type in `mask`.
+/// Mask 0 is Colorless.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Units {
+    pub mask: u16,
+    pub n: i32,
+}
+
+pub const ANY_TYPE: u16 = 0xFF;
+
+pub fn bit(t: Ty) -> u16 {
+    1 << t as u16 & ANY_TYPE
+}
+
 impl State {
     pub fn owner(&self, iid: Iid) -> u8 {
         (iid >= self.split) as u8
@@ -319,13 +357,39 @@ impl State {
         if d.ab.is_some() && d.is_type(Ty::Colorless) && self.stadium_is(db, Tr::Watchtower) {
             return None;
         }
-        d.ab
+        match d.ab {
+            Some(_) if d.stage > 0 && self.stadium_is(db, Tr::Pyroduct) => None,
+            Some(_) if d.ex && !d.future && self.active_has(db, Ab::Initialization) => None,
+            // Only Cursed Blast Knocks Out its own user.
+            Some(Ab::CursedBlast) if self.players.iter().flat_map(|q| q.pokes()).any(|x| self.pdef(db, x).ab == Some(Ab::Damp)) => None,
+            ab => ab,
+        }
+    }
+    fn active_has(&self, db: &CardDb, ab: Ab) -> bool {
+        self.players.iter().filter_map(|q| q.active.as_ref()).any(|a| self.pdef(db, a).ab == Some(ab))
+    }
+    pub fn count_ab(&self, db: &CardDb, p: u8, ab: Ab) -> i32 {
+        self.pl(p).pokes().filter(|k| self.ab(db, k) == Some(ab)).count() as i32
+    }
+    /// Special Conditions can't stay on this Pokémon.
+    pub fn immune(&self, db: &CardDb, k: &Poke) -> bool {
+        !k.energy.is_empty()
+            && (self.stadium_is(db, Tr::FestivalGrounds)
+                || (self.pdef(db, k).is_type(Ty::Water) && self.has_attached(db, k, Tr::Bubbly) > 0))
+    }
+    /// Player `p` can't play ACE SPEC cards.
+    pub fn ace_locked(&self, db: &CardDb, p: u8) -> bool {
+        self.pl(opp(p)).pokes().any(|k| !k.tools.is_empty() && self.ab(db, k) == Some(Ab::AceNullifier))
     }
     pub fn has_ab(&self, db: &CardDb, p: u8, ab: Ab) -> bool {
         self.pl(p).pokes().any(|k| self.ab(db, k) == Some(ab))
     }
     pub fn has_attached(&self, db: &CardDb, k: &Poke, t: Tr) -> usize {
-        k.tools.iter().chain(&k.energy).filter(|&&i| self.def(db, i).tr == Some(t)).count()
+        let tools = k.tools.iter().filter(|&&i| self.def(db, i).tr == Some(t)).count();
+        if tools > 0 {
+            return if self.stadium_is(db, Tr::JammingTower) { 0 } else { tools };
+        }
+        k.energy.iter().filter(|&&i| self.def(db, i).tr == Some(t)).count()
     }
     pub fn max_hp(&self, db: &CardDb, k: &Poke) -> i32 {
         let d = self.pdef(db, k);
@@ -334,6 +398,9 @@ impl State {
             hp -= 30;
         }
         hp += 100 * self.has_attached(db, k, Tr::HerosCape) as i32;
+        if d.of("Cynthia's ") {
+            hp += 70 * self.has_attached(db, k, Tr::PowerWeight) as i32;
+        }
         if d.is_type(Ty::Grass) {
             hp += 20 * self.has_attached(db, k, Tr::GrowingGrass) as i32;
         }
@@ -369,32 +436,92 @@ impl State {
     pub fn bench_space(&self, db: &CardDb, p: u8) -> usize {
         self.bench_max(db, p).saturating_sub(self.pl(p).bench.len())
     }
-    pub fn provides(&self, db: &CardDb, iid: Iid) -> Ty {
-        self.def(db, iid).types[0]
+    /// What Energy card `e` provides while attached to `k`.
+    pub fn units(&self, db: &CardDb, k: &Poke, e: Iid) -> Units {
+        let d = self.def(db, e);
+        let stage = || self.pdef(db, k).stage;
+        let (mask, n) = match d.tr {
+            Some(Tr::Ignition) => (0, if stage() > 0 { 3 } else { 1 }),
+            Some(Tr::NeoUpper) => if stage() == 2 { (ANY_TYPE, 2) } else { (0, 1) },
+            Some(Tr::Legacy) => (ANY_TYPE, 1),
+            Some(Tr::RocketEnergy) => (bit(Ty::Psychic) | bit(Ty::Darkness), 2),
+            None if d.is_type(Ty::Grass) && self.has_ab(db, self.owner(k.uid()), Ab::WildGrowth) => (bit(Ty::Grass), 2),
+            _ => (bit(d.types[0]), 1),
+        };
+        Units { mask, n }
     }
-    /// The cost to use this attack now.
-    pub fn attack_cost<'d>(&self, db: &'d CardDb, p: u8, k: &Poke, n: usize) -> &'d [Ty] {
-        let a = &self.pdef(db, k).attacks[n];
+    /// All Energy attached, counting cards that provide several.
+    pub fn energy_n(&self, db: &CardDb, k: &Poke) -> i32 {
+        k.energy.iter().map(|&e| self.units(db, k, e).n).sum()
+    }
+    /// Energy attached that is (or can be) of one of the types in `mask`.
+    pub fn energy_of(&self, db: &CardDb, k: &Poke, mask: u16) -> i32 {
+        k.energy.iter().map(|&e| self.units(db, k, e)).filter(|u| u.mask & mask != 0).map(|u| u.n).sum()
+    }
+    /// The attacks this Pokémon may choose from: its own, then those of Memory Helix.
+    pub fn attacks(&self, db: &CardDb, p: u8, k: &Poke) -> Vec<(CardId, u8)> {
+        let own = self.cards[k.top() as usize];
+        let mut ids = vec![own];
+        if self.ab(db, k) == Some(Ab::MemoryHelix) {
+            for b in self.pl(p).bench.iter().filter(|b| b.uid() != k.uid()) {
+                let id = self.cards[b.top() as usize];
+                if !ids.contains(&id) {
+                    ids.push(id);
+                }
+            }
+        }
+        ids.into_iter().flat_map(|id| (0..db.get(id).attacks.len() as u8).map(move |n| (id, n))).collect()
+    }
+    /// What Pokémon `k` has to pay now for attack `n` printed on `d`.
+    pub fn attack_cost<'d>(&self, db: &'d CardDb, p: u8, k: &Poke, d: &'d CardDef, n: usize) -> Cow<'d, [Ty]> {
+        let a = &d.attacks[n];
+        let (me, op) = (self.pl(p), self.pl(opp(p)));
+        let ab = self.ab(db, k);
+        let mut cost: &[Ty] = &a.cost;
         if a.fx == Some(Atk::Trifrost)
-            && self.ab(db, k) == Some(Ab::PlasmaBane)
-            && self.pl(opp(p)).discard.iter().any(|&i| self.def(db, i).name.contains("Colress"))
+            && ab == Some(Ab::PlasmaBane)
+            && op.discard.iter().any(|&i| self.def(db, i).name.contains("Colress"))
         {
-            return &[Ty::Colorless];
+            cost = &[Ty::Colorless];
         }
-        &a.cost
+        let more = (self.stadium_is(db, Tr::NighttimeMine) && self.pdef(db, k).tera) as usize;
+        let mut less = 0;
+        if a.fx == Some(Atk::BloodMoon) && ab == Some(Ab::SeasonedSkill) {
+            less += 6usize.saturating_sub(op.prizes.len());
+        }
+        if me.prizes.len() > op.prizes.len() {
+            less += self.has_attached(db, k, Tr::CounterGain);
+        }
+        if more == 0 && less == 0 {
+            return Cow::Borrowed(cost);
+        }
+        let mut v = cost.to_vec();
+        v.extend(std::iter::repeat_n(Ty::Colorless, more));
+        for _ in 0..less {
+            if let Some(i) = v.iter().position(|t| *t == Ty::Colorless) {
+                v.remove(i);
+            }
+        }
+        Cow::Owned(v)
     }
-    pub fn can_pay(&self, db: &CardDb, k: &Poke, cost: &[Ty]) -> bool {
-        if k.energy.len() < cost.len() {
-            return false;
+    /// How many Energy are missing for this cost, with `extra` attached as well.
+    pub fn shortage(&self, db: &CardDb, k: &Poke, cost: &[Ty], extra: Option<Units>) -> i32 {
+        let mut need = [0i32; 10];
+        cost.iter().for_each(|t| need[*t as usize] += 1);
+        need[Ty::Colorless as usize] = 0;
+        let (mut total, mut two, mut any) = (0, 0, 0);
+        for u in k.energy.iter().map(|&e| self.units(db, k, e)).chain(extra) {
+            total += u.n;
+            match u.mask.count_ones() {
+                0 => {}
+                1 => need[u.mask.trailing_zeros() as usize] -= u.n,
+                2 => two += u.n,
+                _ => any += u.n,
+            }
         }
-        let mut have = [0i32; 10];
-        for &e in &k.energy {
-            have[self.provides(db, e) as usize] += 1;
-        }
-        cost.iter().filter(|t| **t != Ty::Colorless).all(|t| {
-            have[*t as usize] -= 1;
-            have[*t as usize] >= 0
-        })
+        let typed: i32 = need.iter().map(|n| n.max(&0)).sum();
+        let pd = need[Ty::Psychic as usize].max(0) + need[Ty::Darkness as usize].max(0);
+        (typed - pd.min(two) - any).max(cost.len() as i32 - total).max(0)
     }
     /// Why this Pokémon can't attack, ignoring Energy.
     pub fn attack_blocked(&self, k: &Poke) -> bool {
@@ -402,11 +529,30 @@ impl State {
             || matches!(k.rot, Some(Rot::Asleep | Rot::Paralyzed))
             || k.has_fx(FxKind::CantAttack, self.turn)
     }
-    pub fn can_attack(&self, db: &CardDb, p: u8, k: &Poke, n: usize) -> bool {
-        let a = &self.pdef(db, k).attacks[n];
+    /// Attack `n` of `card`, which is this Pokémon's own card unless it copies.
+    pub fn can_attack(&self, db: &CardDb, p: u8, k: &Poke, card: CardId, n: u8) -> bool {
+        let d = db.get(card);
+        let own = card == self.cards[k.top() as usize];
         !self.attack_blocked(k)
-            && !a.fx.is_some_and(|f| k.has_fx(FxKind::CantUse(f), self.turn))
-            && self.can_pay(db, k, self.attack_cost(db, p, k, n))
+            && !d.attacks[n as usize].fx.is_some_and(|f| k.has_fx(FxKind::CantUse(f), self.turn))
+            && !(own && k.has_fx(FxKind::CantUseNumber(n), self.turn))
+            && self.shortage(db, k, &self.attack_cost(db, p, k, d, n as usize), None) == 0
+    }
+    /// `d` may be put on `k` from the hand in the normal way.
+    pub fn can_evolve(&self, db: &CardDb, p: u8, k: &Poke, d: &CardDef) -> bool {
+        let old = self.pdef(db, k);
+        self.turn > 2
+            && self.pl(p).no_evolve != self.turn
+            && d.evolves_from.as_ref() == Some(&old.name)
+            && (k.since < self.turn
+                || (old.is_type(Ty::Grass) && d.is_type(Ty::Grass) && self.stadium_is(db, Tr::ForestOfVitality)))
+    }
+    /// Basic Pokémon that Rare Candy or Grand Tree may work on.
+    pub fn old_basics(&self, db: &CardDb, p: u8) -> Vec<Uid> {
+        if self.turn <= 2 {
+            return vec![];
+        }
+        self.pl(p).pokes().filter(|k| k.since < self.turn && self.pdef(db, k).stage == 0).map(|k| k.uid()).collect()
     }
     pub fn count(&self, db: &CardDb, zone: &[Iid], f: impl Fn(&CardDef) -> bool) -> usize {
         zone.iter().filter(|&&i| f(self.def(db, i))).count()
