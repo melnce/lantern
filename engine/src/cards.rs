@@ -200,6 +200,19 @@ names!(
         FreezingShroud = "Freezing Shroud",
         Initialization = "Initialization",
         Teleporter = "Teleporter",
+        Exoskeleton = "Exoskeleton",
+        MortalShuriken = "Mortal Shuriken",
+        WatchfulEye = "Watchful Eye",
+        ChargingUp = "Charging Up",
+        PowerSaver = "Power Saver",
+        Agile = "Agile",
+        ExcitedTurbo = "Excited Turbo",
+        StoneArms = "Stone Arms",
+        BattleHardened = "Battle-Hardened",
+        FanCall = "Fan Call",
+        CurlyWall = "Curly Wall",
+        CobaltCommand = "Cobalt Command",
+        AdrenaPower = "Adrena-Power",
     }
 );
 
@@ -309,6 +322,18 @@ names!(
         BraveBangle = "Brave Bangle",
         Ignition = "Ignition Energy",
         Briar = "Briar",
+        PrismEnergy = "Prism Energy",
+        MegaSignal = "Mega Signal",
+        SurfingBeach = "Surfing Beach",
+        Firebreather = "Firebreather",
+        EnergySearch = "Energy Search",
+        Tarragon = "Tarragon",
+        EnergyRetrieval = "Energy Retrieval",
+        Morty = "Morty's Conviction",
+        PrimeCatcher = "Prime Catcher",
+        Hassel = "Hassel",
+        Lucian = "Lucian",
+        LuckyHelmet = "Lucky Helmet",
     }
 );
 
@@ -425,6 +450,37 @@ names!(
         DoTheWave = "Do the Wave",
         BloodMoon = "Blood Moon",
         VoltCyclone = "Volt Cyclone",
+        WishGranter = "Wish Granter",
+        Swift = "Swift",
+        MysteriousSignal = "Mysterious Signal",
+        OrichalcumFang = "Orichalcum Fang",
+        ImpactBlow = "Impact Blow",
+        Kaleidowaltz = "Kaleidowaltz",
+        EarForce = "Ear Force",
+        ExplosionY = "Explosion Y",
+        SurpriseAttack = "Surprise Attack",
+        NinjaSpinner = "Ninja Spinner",
+        RumblingBees = "Rumbling Bees",
+        StrikeTheSleeper = "Strike the Sleeper",
+        TakeDown = "Take Down",
+        RocketRush = "Rocket Rush",
+        Nutrients = "Nutrients",
+        OilSalvo = "Oil Salvo",
+        AromaShot = "Aroma Shot",
+        ErasureBall = "Erasure Ball",
+        RocketMirror = "Rocket Mirror",
+        GemstoneMimicry = "Gemstone Mimicry",
+        TerminalPeriod = "Terminal Period",
+        ClawOfDarkness = "Claw of Darkness",
+        InfernoX = "Inferno X",
+        FightingWings = "Fighting Wings",
+        DoubleDraw = "Double Draw",
+        MadBite = "Mad Bite",
+        AssaultLanding = "Assault Landing",
+        BoundlessPower = "Boundless Power",
+        ReadyToRam = "Ready to Ram",
+        SmashingHeadbutt = "Smashing Headbutt",
+        TwinShotels = "Twin Shotels",
     }
 );
 
@@ -449,12 +505,16 @@ pub struct Deck {
     pub cards: Vec<DeckCard>,
 }
 
+#[derive(Clone)]
 pub struct CardDb {
     pub cards: Vec<CardDef>,
     by_key: HashMap<String, CardId>,
     /// Other printings of Pokémon the engine has.
     printings: HashMap<String, String>,
     pub decks: Vec<Deck>,
+    /// Habits of the bots for each card, found by tools in self-play: added to how much they
+    /// want to play it, to use its Ability, and to have it. See `examples/habits.rs`.
+    pub habits: Vec<[f32; 3]>,
 }
 
 impl CardDb {
@@ -489,7 +549,9 @@ impl CardDb {
         let by_key = cards.iter().enumerate().map(|(i, c)| (c.key.clone(), i as CardId)).collect();
         let decks = serde_json::from_str(decks).map_err(|e| e.to_string())?;
         let printings = serde_json::from_str(include_str!("../../cards/printings.json")).map_err(|e| e.to_string())?;
-        Ok(CardDb { cards, by_key, printings, decks })
+        let list: HashMap<String, [f32; 3]> = serde_json::from_str(include_str!("../../cards/bot-habits.json")).map_err(|e| e.to_string())?;
+        let habits = cards.iter().map(|c| list.get(&c.key).copied().unwrap_or_default()).collect();
+        Ok(CardDb { cards, by_key, printings, decks, habits })
     }
 
     #[inline]

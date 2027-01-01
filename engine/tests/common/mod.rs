@@ -89,6 +89,10 @@ impl T {
     pub fn damage(&self) -> i32 {
         self.ev.iter().filter(|e| e.e == "damage" && e.p == Some(1)).filter_map(|e| e.n).sum()
     }
+    /// Damage of the last attack that did any.
+    pub fn act_dmg_event(&self) -> i32 {
+        self.ev.iter().rev().find(|e| e.e == "damage").and_then(|e| e.n).unwrap_or(0)
+    }
     pub fn prizes(&self, p: usize) -> usize {
         self.s.players[p].prizes.len()
     }

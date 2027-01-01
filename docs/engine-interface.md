@@ -12,7 +12,7 @@ await init();
 
 catalog(): string        // Card[]: every card the engine can play, by key
 decks(): string          // Deck[]: bundled real decks
-botPolicies(): string    // [{id, name, note}]
+botPolicies(): string    // [{id, name, note}], weakest first. "expert" can think for a second, so run it in a worker
 
 new Game(seed: string, deckA: string, deckB: string, options: string)
    // deckA/deckB: a bundled deck id ("03-dragapult") or pasted deck list text

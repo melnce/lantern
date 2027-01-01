@@ -165,7 +165,7 @@
  {
   "id": "02-mega-excadrill",
   "name": "Mega Excadrill ex / Metang",
-  "result": "7th, Regional Stuttgart, 28 Nov 2026 (2698 players); same list 10th, Regional Las Vegas, 3 Dec 2026 (Carter Barsh)",
+  "result": "7th, Regional Stuttgart, 28 Nov 2026 (2698 players); same list 10th, Regional Las Vegas, 3 Dec 2026",
   "format": "Standard TEF-DLR",
   "source": "https://limitlesstcg.com/decks/list/31712",
   "cards": [
@@ -314,7 +314,7 @@
  {
   "id": "03-dragapult",
   "name": "Dragapult ex",
-  "result": "13th, Regional Frankfurt, 26 Sep 2026; same list 2nd, Regional Stuttgart, 28 Nov 2026 (Ye Wang Chen)",
+  "result": "13th, Regional Frankfurt, 26 Sep 2026; same list 2nd, Regional Stuttgart, 28 Nov 2026",
   "format": "Standard TEF-DLR",
   "source": "https://limitlesstcg.com/decks/list/29519",
   "cards": [
@@ -3810,6 +3810,2468 @@
     "name": "Darkness Energy",
     "set": "MEE",
     "number": "15",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "22-dragapult-dusknoir",
+  "name": "Dragapult ex Dusknoir",
+  "result": "32nd, Regional Las Vegas, December 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/32044",
+  "cards": [
+   {
+    "count": 4,
+    "name": "Dreepy",
+    "set": "TWM",
+    "number": "128",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Drakloak",
+    "set": "TWM",
+    "number": "129",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Dragapult ex",
+    "set": "TWM",
+    "number": "130",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Duskull",
+    "set": "PRE",
+    "number": "35",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Dusclops",
+    "set": "PRE",
+    "number": "36",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Dusknoir",
+    "set": "PRE",
+    "number": "37",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Budew",
+    "set": "ASC",
+    "number": "16",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Meowth ex",
+    "set": "POR",
+    "number": "62",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Fezandipiti ex",
+    "set": "ASC",
+    "number": "142",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Patrat",
+    "set": "CRI",
+    "number": "70",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Shaymin",
+    "set": "DRI",
+    "number": "10",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Moltres",
+    "set": "PFL",
+    "number": "14",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Lillie's Determination",
+    "set": "MEG",
+    "number": "119",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Boss's Orders",
+    "set": "MEG",
+    "number": "114",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Crispin",
+    "set": "SCR",
+    "number": "133",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Dawn",
+    "set": "PFL",
+    "number": "87",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Judge",
+    "set": "POR",
+    "number": "76",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Buddy-Buddy Poffin",
+    "set": "TEF",
+    "number": "144",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Poké Pad",
+    "set": "POR",
+    "number": "81",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Night Stretcher",
+    "set": "ASC",
+    "number": "196",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Ultra Ball",
+    "set": "MEG",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Special Red Card",
+    "set": "CRI",
+    "number": "82",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Unfair Stamp",
+    "set": "TWM",
+    "number": "165",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Jamming Tower",
+    "set": "TWM",
+    "number": "153",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Area Zero Underdepths",
+    "set": "SCR",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Fire Energy",
+    "set": "MEE",
+    "number": "10",
+    "section": "energy"
+   },
+   {
+    "count": 4,
+    "name": "Psychic Energy",
+    "set": "MEE",
+    "number": "13",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "23-dragapult-dudunsparce",
+  "name": "Dragapult ex Dudunsparce",
+  "result": "43rd, Regional Las Vegas, December 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/32052",
+  "cards": [
+   {
+    "count": 4,
+    "name": "Dreepy",
+    "set": "TWM",
+    "number": "128",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Drakloak",
+    "set": "TWM",
+    "number": "129",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Dragapult ex",
+    "set": "TWM",
+    "number": "130",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Dunsparce",
+    "set": "TEF",
+    "number": "128",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Dudunsparce",
+    "set": "TEF",
+    "number": "129",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Dudunsparce ex",
+    "set": "JTG",
+    "number": "121",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Munkidori",
+    "set": "TWM",
+    "number": "95",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Budew",
+    "set": "ASC",
+    "number": "16",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Fezandipiti ex",
+    "set": "ASC",
+    "number": "142",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Meowth ex",
+    "set": "POR",
+    "number": "62",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Shaymin",
+    "set": "DRI",
+    "number": "10",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Lillie's Determination",
+    "set": "MEG",
+    "number": "119",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Boss's Orders",
+    "set": "MEG",
+    "number": "114",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Crispin",
+    "set": "SCR",
+    "number": "133",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Rosa's Encouragement",
+    "set": "POR",
+    "number": "84",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Judge",
+    "set": "POR",
+    "number": "76",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Buddy-Buddy Poffin",
+    "set": "TEF",
+    "number": "144",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Poké Pad",
+    "set": "POR",
+    "number": "81",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Ultra Ball",
+    "set": "MEG",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Night Stretcher",
+    "set": "ASC",
+    "number": "196",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Unfair Stamp",
+    "set": "TWM",
+    "number": "165",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Risky Ruins",
+    "set": "MEG",
+    "number": "127",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Darkness Energy",
+    "set": "MEE",
+    "number": "15",
+    "section": "energy"
+   },
+   {
+    "count": 3,
+    "name": "Psychic Energy",
+    "set": "MEE",
+    "number": "13",
+    "section": "energy"
+   },
+   {
+    "count": 3,
+    "name": "Fire Energy",
+    "set": "MEE",
+    "number": "10",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "24-raging-bolt",
+  "name": "Raging Bolt ex",
+  "result": "281st, Regional Las Vegas, December 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/32205",
+  "cards": [
+   {
+    "count": 3,
+    "name": "Mega Kangaskhan ex",
+    "set": "MEG",
+    "number": "104",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Teal Mask Ogerpon ex",
+    "set": "TWM",
+    "number": "25",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Meowth ex",
+    "set": "POR",
+    "number": "62",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Lillie's Clefairy ex",
+    "set": "JTG",
+    "number": "56",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Latias ex",
+    "set": "SSP",
+    "number": "76",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Raging Bolt ex",
+    "set": "TEF",
+    "number": "123",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Talonflame ex",
+    "set": "DLR",
+    "number": "88",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Fezandipiti ex",
+    "set": "ASC",
+    "number": "142",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Wellspring Mask Ogerpon ex",
+    "set": "TWM",
+    "number": "64",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Chien-Pao",
+    "set": "SSP",
+    "number": "56",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Bloodmoon Ursaluna ex",
+    "set": "TWM",
+    "number": "141",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Crispin",
+    "set": "SCR",
+    "number": "133",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Boss's Orders",
+    "set": "MEG",
+    "number": "114",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Cyrano",
+    "set": "SSP",
+    "number": "170",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Judge",
+    "set": "POR",
+    "number": "76",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Energy Switch",
+    "set": "MEG",
+    "number": "115",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Ultra Ball",
+    "set": "MEG",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Night Stretcher",
+    "set": "ASC",
+    "number": "196",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Glass Trumpet",
+    "set": "SCR",
+    "number": "135",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Prime Catcher",
+    "set": "TEF",
+    "number": "157",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Special Red Card",
+    "set": "CRI",
+    "number": "82",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Area Zero Underdepths",
+    "set": "SCR",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 7,
+    "name": "Grass Energy",
+    "set": "MEE",
+    "number": "9",
+    "section": "energy"
+   },
+   {
+    "count": 2,
+    "name": "Psychic Energy",
+    "set": "MEE",
+    "number": "13",
+    "section": "energy"
+   },
+   {
+    "count": 2,
+    "name": "Fighting Energy",
+    "set": "MEE",
+    "number": "14",
+    "section": "energy"
+   },
+   {
+    "count": 2,
+    "name": "Lightning Energy",
+    "set": "MEE",
+    "number": "12",
+    "section": "energy"
+   },
+   {
+    "count": 1,
+    "name": "Water Energy",
+    "set": "MEE",
+    "number": "11",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "25-beedrill",
+  "name": "Beedrill ex",
+  "result": "134th, Regional Las Vegas, December 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/32111",
+  "cards": [
+   {
+    "count": 4,
+    "name": "Weedle",
+    "set": "CRI",
+    "number": "1",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Kakuna",
+    "set": "CRI",
+    "number": "2",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Beedrill ex",
+    "set": "CRI",
+    "number": "3",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Dunsparce",
+    "set": "JTG",
+    "number": "120",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Dunsparce",
+    "set": "TEF",
+    "number": "128",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Dudunsparce",
+    "set": "TEF",
+    "number": "129",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Fan Rotom",
+    "set": "SCR",
+    "number": "118",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Fezandipiti ex",
+    "set": "ASC",
+    "number": "142",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Meowth ex",
+    "set": "POR",
+    "number": "62",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Lillie's Determination",
+    "set": "MEG",
+    "number": "119",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Boss's Orders",
+    "set": "MEG",
+    "number": "114",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Dawn",
+    "set": "PFL",
+    "number": "87",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Judge",
+    "set": "POR",
+    "number": "76",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Ultra Ball",
+    "set": "MEG",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Buddy-Buddy Poffin",
+    "set": "TEF",
+    "number": "144",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Poké Pad",
+    "set": "POR",
+    "number": "81",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Bug Catching Set",
+    "set": "TWM",
+    "number": "143",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Night Stretcher",
+    "set": "ASC",
+    "number": "196",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Sacred Ash",
+    "set": "DRI",
+    "number": "168",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Unfair Stamp",
+    "set": "TWM",
+    "number": "165",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Forest of Vitality",
+    "set": "MEG",
+    "number": "117",
+    "section": "trainer"
+   },
+   {
+    "count": 5,
+    "name": "Grass Energy",
+    "set": "MEE",
+    "number": "9",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "26-rockets-mewtwo",
+  "name": "Team Rocket's Mewtwo ex",
+  "result": "52nd, LAIC São Paulo, November 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/31396",
+  "cards": [
+   {
+    "count": 4,
+    "name": "Team Rocket's Tarountula",
+    "set": "DRI",
+    "number": "19",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Team Rocket's Spidops",
+    "set": "DRI",
+    "number": "20",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Team Rocket's Mewtwo ex",
+    "set": "DRI",
+    "number": "81",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Team Rocket's Mimikyu",
+    "set": "DRI",
+    "number": "87",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Team Rocket's Articuno",
+    "set": "DRI",
+    "number": "51",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Team Rocket's Sneasel",
+    "set": "DRI",
+    "number": "128",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Team Rocket's Wobbuffet",
+    "set": "DRI",
+    "number": "82",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Lillie's Clefairy ex",
+    "set": "JTG",
+    "number": "56",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Lillie's Determination",
+    "set": "MEG",
+    "number": "119",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Team Rocket's Ariana",
+    "set": "DRI",
+    "number": "171",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Team Rocket's Giovanni",
+    "set": "DRI",
+    "number": "174",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Team Rocket's Proton",
+    "set": "DRI",
+    "number": "177",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Team Rocket's Archer",
+    "set": "DRI",
+    "number": "170",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Team Rocket's Petrel",
+    "set": "DRI",
+    "number": "176",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Team Rocket's Transceiver",
+    "set": "DRI",
+    "number": "178",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Ultra Ball",
+    "set": "MEG",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Night Stretcher",
+    "set": "ASC",
+    "number": "196",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Energy Switch",
+    "set": "MEG",
+    "number": "115",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Bug Catching Set",
+    "set": "TWM",
+    "number": "143",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Brave Bangle",
+    "set": "WHT",
+    "number": "80",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Lucky Helmet",
+    "set": "TWM",
+    "number": "158",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Hero's Cape",
+    "set": "TEF",
+    "number": "152",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Team Rocket's Factory",
+    "set": "DRI",
+    "number": "173",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Prism Tower",
+    "set": "CRI",
+    "number": "80",
+    "section": "trainer"
+   },
+   {
+    "count": 6,
+    "name": "Grass Energy",
+    "set": "MEE",
+    "number": "9",
+    "section": "energy"
+   },
+   {
+    "count": 4,
+    "name": "Team Rocket's Energy",
+    "set": "DRI",
+    "number": "182",
+    "section": "energy"
+   },
+   {
+    "count": 1,
+    "name": "Psychic Energy",
+    "set": "MEE",
+    "number": "13",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "27-mega-starmie",
+  "name": "Mega Starmie ex",
+  "result": "100th, Regional Stuttgart, November 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/31772",
+  "cards": [
+   {
+    "count": 3,
+    "name": "Snorunt",
+    "set": "ASC",
+    "number": "46",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Mega Froslass ex",
+    "set": "ASC",
+    "number": "47",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Staryu",
+    "set": "POR",
+    "number": "20",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Mega Starmie ex",
+    "set": "POR",
+    "number": "21",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Mew ex",
+    "set": "30C",
+    "number": "66",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Meowth ex",
+    "set": "POR",
+    "number": "62",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Budew",
+    "set": "ASC",
+    "number": "16",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Salvatore",
+    "set": "TEF",
+    "number": "160",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Boss's Orders",
+    "set": "MEG",
+    "number": "114",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Lillie's Determination",
+    "set": "MEG",
+    "number": "119",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Lucian",
+    "set": "TWM",
+    "number": "157",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Wally's Compassion",
+    "set": "MEG",
+    "number": "132",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Hilda",
+    "set": "WHT",
+    "number": "84",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Buddy-Buddy Poffin",
+    "set": "TEF",
+    "number": "144",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Pokégear 3.0",
+    "set": "SVI",
+    "number": "186",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Ultra Ball",
+    "set": "MEG",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Secret Box",
+    "set": "TWM",
+    "number": "163",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Energy Search",
+    "set": "POR",
+    "number": "72",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Air Balloon",
+    "set": "ASC",
+    "number": "181",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Battle Cage",
+    "set": "PFL",
+    "number": "85",
+    "section": "trainer"
+   },
+   {
+    "count": 6,
+    "name": "Water Energy",
+    "set": "MEE",
+    "number": "11",
+    "section": "energy"
+   },
+   {
+    "count": 4,
+    "name": "Bubbly Water Energy",
+    "set": "CRI",
+    "number": "84",
+    "section": "energy"
+   },
+   {
+    "count": 1,
+    "name": "Ignition Energy",
+    "set": "WHT",
+    "number": "86",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "28-ogerpon-meganium",
+  "name": "Ogerpon Meganium",
+  "result": "11th, Special Event Buenos Aires, November 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/31284",
+  "cards": [
+   {
+    "count": 4,
+    "name": "Teal Mask Ogerpon ex",
+    "set": "TWM",
+    "number": "25",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Chikorita",
+    "set": "MEG",
+    "number": "8",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Bayleef",
+    "set": "MEG",
+    "number": "9",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Meganium",
+    "set": "MEG",
+    "number": "10",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Smoliv",
+    "set": "DRI",
+    "number": "21",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Dolliv",
+    "set": "DRI",
+    "number": "22",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Arboliva ex",
+    "set": "DRI",
+    "number": "23",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Meowth ex",
+    "set": "POR",
+    "number": "62",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Fezandipiti ex",
+    "set": "ASC",
+    "number": "142",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Budew",
+    "set": "ASC",
+    "number": "16",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Lillie's Determination",
+    "set": "MEG",
+    "number": "119",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Boss's Orders",
+    "set": "MEG",
+    "number": "114",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Dawn",
+    "set": "PFL",
+    "number": "87",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Briar",
+    "set": "SCR",
+    "number": "132",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Judge",
+    "set": "POR",
+    "number": "76",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Lana's Aid",
+    "set": "TWM",
+    "number": "155",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Bug Catching Set",
+    "set": "TWM",
+    "number": "143",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Ultra Ball",
+    "set": "MEG",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Poké Pad",
+    "set": "POR",
+    "number": "81",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Special Red Card",
+    "set": "CRI",
+    "number": "82",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Unfair Stamp",
+    "set": "TWM",
+    "number": "165",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Night Stretcher",
+    "set": "ASC",
+    "number": "196",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Energy Switch",
+    "set": "MEG",
+    "number": "115",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Forest of Vitality",
+    "set": "MEG",
+    "number": "117",
+    "section": "trainer"
+   },
+   {
+    "count": 12,
+    "name": "Grass Energy",
+    "set": "MEE",
+    "number": "9",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "29-mew-box",
+  "name": "Mew ex Box",
+  "result": "8th, Regional Louisville, October 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/29669",
+  "cards": [
+   {
+    "count": 4,
+    "name": "Mega Kangaskhan ex",
+    "set": "MEG",
+    "number": "104",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Meowth ex",
+    "set": "POR",
+    "number": "62",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Mew ex",
+    "set": "30C",
+    "number": "66",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Lillie's Clefairy ex",
+    "set": "JTG",
+    "number": "56",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Latias ex",
+    "set": "SSP",
+    "number": "76",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Wellspring Mask Ogerpon ex",
+    "set": "TWM",
+    "number": "64",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Iron Crown ex",
+    "set": "TEF",
+    "number": "81",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Jirachi ex",
+    "set": "30C",
+    "number": "102",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Unown",
+    "set": "30C",
+    "number": "72",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Chien-Pao",
+    "set": "SSP",
+    "number": "56",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Koraidon ex",
+    "set": "ASC",
+    "number": "121",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Fezandipiti ex",
+    "set": "ASC",
+    "number": "142",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Crispin",
+    "set": "SCR",
+    "number": "133",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Boss's Orders",
+    "set": "MEG",
+    "number": "114",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Ciphermaniac's Codebreaking",
+    "set": "TEF",
+    "number": "145",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Cyrano",
+    "set": "SSP",
+    "number": "170",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Judge",
+    "set": "POR",
+    "number": "76",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Ultra Ball",
+    "set": "MEG",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Dusk Ball",
+    "set": "SSP",
+    "number": "175",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Wondrous Patch",
+    "set": "PFL",
+    "number": "94",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Night Stretcher",
+    "set": "ASC",
+    "number": "196",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Prime Catcher",
+    "set": "TEF",
+    "number": "157",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Area Zero Underdepths",
+    "set": "SCR",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Telepathic Psychic Energy",
+    "set": "POR",
+    "number": "88",
+    "section": "energy"
+   },
+   {
+    "count": 4,
+    "name": "Psychic Energy",
+    "set": "MEE",
+    "number": "13",
+    "section": "energy"
+   },
+   {
+    "count": 2,
+    "name": "Water Energy",
+    "set": "MEE",
+    "number": "11",
+    "section": "energy"
+   },
+   {
+    "count": 2,
+    "name": "Fighting Energy",
+    "set": "MEE",
+    "number": "14",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "30-mega-greninja",
+  "name": "Mega Greninja ex",
+  "result": "68th, Regional Brisbane, September 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/29530",
+  "cards": [
+   {
+    "count": 4,
+    "name": "Froakie",
+    "set": "CRI",
+    "number": "20",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Frogadier",
+    "set": "CRI",
+    "number": "21",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Mega Greninja ex",
+    "set": "CRI",
+    "number": "22",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Greninja ex",
+    "set": "TWM",
+    "number": "106",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Dreepy",
+    "set": "TWM",
+    "number": "128",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Drakloak",
+    "set": "TWM",
+    "number": "129",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Dragapult ex",
+    "set": "TWM",
+    "number": "130",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Budew",
+    "set": "ASC",
+    "number": "16",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Fezandipiti ex",
+    "set": "ASC",
+    "number": "142",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Meowth ex",
+    "set": "POR",
+    "number": "62",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Lillie's Determination",
+    "set": "MEG",
+    "number": "119",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Hilda",
+    "set": "WHT",
+    "number": "84",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Boss's Orders",
+    "set": "MEG",
+    "number": "114",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Buddy-Buddy Poffin",
+    "set": "TEF",
+    "number": "144",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Poké Pad",
+    "set": "POR",
+    "number": "81",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Rare Candy",
+    "set": "MEG",
+    "number": "125",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Special Red Card",
+    "set": "CRI",
+    "number": "82",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Ultra Ball",
+    "set": "MEG",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Switch",
+    "set": "MEG",
+    "number": "130",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Energy Retrieval",
+    "set": "SVI",
+    "number": "171",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Air Balloon",
+    "set": "ASC",
+    "number": "181",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Surfing Beach",
+    "set": "MEG",
+    "number": "129",
+    "section": "trainer"
+   },
+   {
+    "count": 7,
+    "name": "Water Energy",
+    "set": "MEE",
+    "number": "11",
+    "section": "energy"
+   },
+   {
+    "count": 2,
+    "name": "Ignition Energy",
+    "set": "WHT",
+    "number": "86",
+    "section": "energy"
+   },
+   {
+    "count": 1,
+    "name": "Neo Upper Energy",
+    "set": "TEF",
+    "number": "162",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "31-mega-charizard",
+  "name": "Mega Charizard Y ex",
+  "result": "253rd, LAIC São Paulo, November 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/31521",
+  "cards": [
+   {
+    "count": 4,
+    "name": "Charmander",
+    "set": "PFL",
+    "number": "11",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Charmeleon",
+    "set": "PFL",
+    "number": "12",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Mega Charizard Y ex",
+    "set": "ASC",
+    "number": "22",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Mega Charizard X ex",
+    "set": "PFL",
+    "number": "13",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Mega Kangaskhan ex",
+    "set": "MEG",
+    "number": "104",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Oricorio ex",
+    "set": "PFL",
+    "number": "18",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Talonflame ex",
+    "set": "DLR",
+    "number": "88",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Latias ex",
+    "set": "SSP",
+    "number": "76",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Fezandipiti ex",
+    "set": "ASC",
+    "number": "142",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Meowth ex",
+    "set": "POR",
+    "number": "62",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Lillie's Determination",
+    "set": "MEG",
+    "number": "119",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Cyrano",
+    "set": "SSP",
+    "number": "170",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Boss's Orders",
+    "set": "MEG",
+    "number": "114",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Hilda",
+    "set": "WHT",
+    "number": "84",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Dawn",
+    "set": "PFL",
+    "number": "87",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Judge",
+    "set": "POR",
+    "number": "76",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Firebreather",
+    "set": "PFL",
+    "number": "89",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Ultra Ball",
+    "set": "MEG",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Rare Candy",
+    "set": "MEG",
+    "number": "125",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Night Stretcher",
+    "set": "ASC",
+    "number": "196",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Switch",
+    "set": "MEG",
+    "number": "130",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Poké Pad",
+    "set": "POR",
+    "number": "81",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Prime Catcher",
+    "set": "TEF",
+    "number": "157",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Special Red Card",
+    "set": "CRI",
+    "number": "82",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Energy Retrieval",
+    "set": "SVI",
+    "number": "171",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Jamming Tower",
+    "set": "TWM",
+    "number": "153",
+    "section": "trainer"
+   },
+   {
+    "count": 8,
+    "name": "Fire Energy",
+    "set": "MEE",
+    "number": "10",
+    "section": "energy"
+   },
+   {
+    "count": 4,
+    "name": "Ignition Energy",
+    "set": "WHT",
+    "number": "86",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "32-mega-absol",
+  "name": "Mega Absol ex Mega Audino ex",
+  "result": "7th, Regional Nice, October 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/30521",
+  "cards": [
+   {
+    "count": 4,
+    "name": "Munkidori",
+    "set": "TWM",
+    "number": "95",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Mega Audino ex",
+    "set": "ASC",
+    "number": "172",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Mega Absol ex",
+    "set": "MEG",
+    "number": "86",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Psyduck",
+    "set": "ASC",
+    "number": "39",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Cornerstone Mask Ogerpon ex",
+    "set": "TWM",
+    "number": "112",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Pecharunt ex",
+    "set": "SFA",
+    "number": "39",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Yveltal",
+    "set": "MEG",
+    "number": "88",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Latias ex",
+    "set": "SSP",
+    "number": "76",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Boss's Orders",
+    "set": "MEG",
+    "number": "114",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Team Rocket's Petrel",
+    "set": "DRI",
+    "number": "176",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Lillie's Determination",
+    "set": "MEG",
+    "number": "119",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Cyrano",
+    "set": "SSP",
+    "number": "170",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Lisia's Appeal",
+    "set": "SSP",
+    "number": "179",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Xerosic's Machinations",
+    "set": "SFA",
+    "number": "64",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Team Rocket's Transceiver",
+    "set": "DRI",
+    "number": "178",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Pokégear 3.0",
+    "set": "SVI",
+    "number": "186",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Special Red Card",
+    "set": "CRI",
+    "number": "82",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Energy Switch",
+    "set": "MEG",
+    "number": "115",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Jumbo Ice Cream",
+    "set": "PFL",
+    "number": "91",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Night Stretcher",
+    "set": "ASC",
+    "number": "196",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Precious Trolley",
+    "set": "SSP",
+    "number": "185",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Energy Search",
+    "set": "POR",
+    "number": "72",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Team Rocket's Watchtower",
+    "set": "DRI",
+    "number": "180",
+    "section": "trainer"
+   },
+   {
+    "count": 8,
+    "name": "Darkness Energy",
+    "set": "MEE",
+    "number": "15",
+    "section": "energy"
+   },
+   {
+    "count": 2,
+    "name": "Psychic Energy",
+    "set": "MEE",
+    "number": "13",
+    "section": "energy"
+   },
+   {
+    "count": 1,
+    "name": "Fighting Energy",
+    "set": "MEE",
+    "number": "14",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "33-mega-kangaskhan",
+  "name": "Mega Kangaskhan ex Bouffalant",
+  "result": "94th, Special Event Buenos Aires, November 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/31338",
+  "cards": [
+   {
+    "count": 4,
+    "name": "Mega Kangaskhan ex",
+    "set": "MEG",
+    "number": "104",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Munkidori",
+    "set": "TWM",
+    "number": "95",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Bouffalant",
+    "set": "SCR",
+    "number": "119",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Bouffalant",
+    "set": "SSP",
+    "number": "151",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Psyduck",
+    "set": "ASC",
+    "number": "39",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Crispin",
+    "set": "SCR",
+    "number": "133",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Lillie's Determination",
+    "set": "MEG",
+    "number": "119",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Ciphermaniac's Codebreaking",
+    "set": "TEF",
+    "number": "145",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Boss's Orders",
+    "set": "MEG",
+    "number": "114",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Xerosic's Machinations",
+    "set": "SFA",
+    "number": "64",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Team Rocket's Petrel",
+    "set": "DRI",
+    "number": "176",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Judge",
+    "set": "POR",
+    "number": "76",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Jumbo Ice Cream",
+    "set": "PFL",
+    "number": "91",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Pokégear 3.0",
+    "set": "SVI",
+    "number": "186",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Ultra Ball",
+    "set": "MEG",
+    "number": "131",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Switch",
+    "set": "MEG",
+    "number": "130",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Energy Switch",
+    "set": "MEG",
+    "number": "115",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Poké Pad",
+    "set": "POR",
+    "number": "81",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Special Red Card",
+    "set": "CRI",
+    "number": "82",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Night Stretcher",
+    "set": "ASC",
+    "number": "196",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Mega Signal",
+    "set": "MEG",
+    "number": "121",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Hero's Cape",
+    "set": "TEF",
+    "number": "152",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Air Balloon",
+    "set": "ASC",
+    "number": "181",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Lumiose City",
+    "set": "POR",
+    "number": "77",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Mist Energy",
+    "set": "TEF",
+    "number": "161",
+    "section": "energy"
+   },
+   {
+    "count": 4,
+    "name": "Psychic Energy",
+    "set": "MEE",
+    "number": "13",
+    "section": "energy"
+   },
+   {
+    "count": 4,
+    "name": "Darkness Energy",
+    "set": "MEE",
+    "number": "15",
+    "section": "energy"
+   }
+  ]
+ },
+ {
+  "id": "34-okidogi",
+  "name": "Okidogi Adrena-Power",
+  "result": "25th, Regional Gdańsk, October 2026",
+  "format": "Standard (TEF-DLR)",
+  "source": "https://limitlesstcg.com/decks/list/31096",
+  "cards": [
+   {
+    "count": 3,
+    "name": "Solrock",
+    "set": "MEG",
+    "number": "75",
+    "section": "pokemon"
+   },
+   {
+    "count": 3,
+    "name": "Okidogi",
+    "set": "TWM",
+    "number": "111",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Binacle",
+    "set": "POR",
+    "number": "42",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Barbaracle",
+    "set": "POR",
+    "number": "43",
+    "section": "pokemon"
+   },
+   {
+    "count": 2,
+    "name": "Lunatone",
+    "set": "MEG",
+    "number": "74",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Bloodmoon Ursaluna",
+    "set": "PRE",
+    "number": "54",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Moltres",
+    "set": "PFL",
+    "number": "14",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Patrat",
+    "set": "CRI",
+    "number": "70",
+    "section": "pokemon"
+   },
+   {
+    "count": 1,
+    "name": "Shaymin",
+    "set": "DRI",
+    "number": "10",
+    "section": "pokemon"
+   },
+   {
+    "count": 4,
+    "name": "Lillie's Determination",
+    "set": "MEG",
+    "number": "119",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Boss's Orders",
+    "set": "MEG",
+    "number": "114",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Tarragon",
+    "set": "POR",
+    "number": "85",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Morty's Conviction",
+    "set": "TEF",
+    "number": "155",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Gwynn",
+    "set": "PBL",
+    "number": "78",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Hassel",
+    "set": "TWM",
+    "number": "151",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Poké Pad",
+    "set": "POR",
+    "number": "81",
+    "section": "trainer"
+   },
+   {
+    "count": 4,
+    "name": "Fighting Gong",
+    "set": "MEG",
+    "number": "116",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Night Stretcher",
+    "set": "ASC",
+    "number": "196",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Pokégear 3.0",
+    "set": "SVI",
+    "number": "186",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Premium Power Pro",
+    "set": "MEG",
+    "number": "124",
+    "section": "trainer"
+   },
+   {
+    "count": 1,
+    "name": "Energy Retrieval",
+    "set": "SVI",
+    "number": "171",
+    "section": "trainer"
+   },
+   {
+    "count": 2,
+    "name": "Air Balloon",
+    "set": "ASC",
+    "number": "181",
+    "section": "trainer"
+   },
+   {
+    "count": 3,
+    "name": "Battle Cage",
+    "set": "PFL",
+    "number": "85",
+    "section": "trainer"
+   },
+   {
+    "count": 8,
+    "name": "Fighting Energy",
+    "set": "MEE",
+    "number": "14",
+    "section": "energy"
+   },
+   {
+    "count": 4,
+    "name": "Prism Energy",
+    "set": "ASC",
+    "number": "216",
+    "section": "energy"
+   },
+   {
+    "count": 1,
+    "name": "Legacy Energy",
+    "set": "TWM",
+    "number": "167",
     "section": "energy"
    }
   ]

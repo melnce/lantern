@@ -645,12 +645,16 @@ impl<'a> Ctx<'a> {
                         n = n.saturating_sub(1);
                     }
                     n += k.ko_briar as usize;
+                    let ko_atk = k.ko_atk;
                     self.me(p).legacy |= legacy;
                     prizes[opp(p) as usize] += n;
                     self.ev_poke("ko", u, n as i32);
                     if !checkup {
                         let t = self.s.turn;
                         self.me(p).ko_turn = t;
+                        if ko_atk {
+                            self.me(p).ko_damage = t;
+                        }
                         if d.of("Team Rocket's ") {
                             self.me(p).ko_rocket = t;
                         }

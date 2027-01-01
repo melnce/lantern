@@ -44,6 +44,7 @@ pub fn view(db: &CardDb, s: &State, viewer: Option<u8>) -> Value {
                         format!("Can't use {n} {when}")
                     }
                     FxKind::CantUseNumber(i) => format!("Can't use {} {when}", d.attacks.get(i as usize).map_or("that attack", |x| &x.name)),
+                    FxKind::Ram => format!("Puts 6 damage counters on an attacker {when}"),
                     FxKind::Weak20 => format!("Its attacks do 20 less damage {when}"),
                     FxKind::CantRetreat => format!("Can't retreat {when}"),
                     FxKind::Shield => format!("Protected from attacks {when}"),
