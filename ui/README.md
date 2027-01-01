@@ -3,6 +3,7 @@
 Browser client for the engine: play the bot, play both sides, watch two bots, go back and play a position differently.
 
 - `wasm-pack build ../wasm --target web --release --out-dir ../ui/pkg` once, then `npm ci`, `npm run dev`
+- Vercel builds the engine and the table with `scripts/vercel-build.sh` (`vercel.json` in the root)
 - `npm run build` for hosting; `npm run build:onefile` writes the whole table as one HTML file to `dist-onefile/`
 - `?sample=1` (dev server) shows a made-up position without the engine
 
