@@ -3,7 +3,7 @@ import type { Card, EnergyType, LegalAction, Pokemon, View } from "./types.ts";
 
 const mon = (key: string, name: string, sub: string, type: EnergyType, hp: number, more: Partial<Card>): Card => ({
   key, name, kind: "pokemon", sub, type, hp, from: null, prizes: 1, abilities: [], attacks: [], text: "",
-  weakness: null, resistance: null, retreat: 1, image: null, ...more,
+  weakness: null, resistance: null, retreat: 1, image: null, scan: null, ...more,
 });
 const trainer = (id: string, name: string, sub: string, text: string): Card => ({
   ...mon(id, name, sub, "colorless", 0, { text }), kind: "trainer", type: null, hp: null, retreat: 0,

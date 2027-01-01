@@ -38,6 +38,7 @@ export function readCard(raw: RawCard): Card {
     retreat: raw.retreat,
     // The smaller of the two sizes is sharp enough and quick to load.
     image: raw.img?.replace("_hires.png", ".png") ?? null,
+    scan: raw.img,
   };
 }
 

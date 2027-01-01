@@ -48,7 +48,7 @@ async function boot(): Promise<void> {
     settings.subscribe(own);
     settings.set({ decks: fix(settings.get().decks, engine.decks), bots: settings.get().bots.map((id) => (engine.policies.some((p) => p.id === id) ? id : engine.policies.find((p) => p.id === "search")?.id ?? engine.policies[0]!.id)) as [string, string] });
     const match = new Match(engine, thinker, settings);
-    const screen = createStore<Screen>({ read: null, menu: null, panel: null, toast: null, aside: false });
+    const screen = createStore<Screen>({ read: null, menu: null, panel: null, toast: null, aside: false, log: false, busy: false });
     let timer = 0;
     const toast = (text: string) => {
       clearTimeout(timer);

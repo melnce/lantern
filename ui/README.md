@@ -12,6 +12,6 @@ Browser client for the engine: play the bot, play both sides, watch two bots, go
 | `engine/` | the only place that talks to the engine; cards and decks as the table shows them; the bot worker |
 | `model/` | legal actions by the thing you touch, the log in words, what a deck is about |
 | `app/` | the match and its history, saved games, settings, mouse and touch |
-| `view/` | what is drawn; `Land.tsx` is the landscape of each energy type, `motion.ts` moves things |
+| `view/` | what is drawn; `Arena.tsx` is the ground, `motion.tsx` shows moves (an attack on the old table first, then the rest on the new one) |
 
 Nothing outside `engine/` of the repository decides what is legal. Card pictures are loaded from the links in the catalogue and lie over drawn cards, which show when a picture cannot be loaded.

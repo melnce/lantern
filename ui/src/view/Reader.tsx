@@ -1,10 +1,10 @@
-/** The text of a card, in the left column. */
+/** A card held up to be read, and the text of a card. */
 import type { ComponentChildren } from "preact";
 import { useStore } from "../lib/store.ts";
 import type { Card, Pokemon } from "../engine/types.ts";
 import { monRef } from "../model/actions.ts";
 import { movesOf } from "../model/attacks.ts";
-import { Art } from "./CardFace.tsx";
+import { Art, CardFace } from "./CardFace.tsx";
 import { useApp } from "./context.ts";
 import { KindGlyph, Orb, TypeGlyph } from "./glyphs.tsx";
 
@@ -17,7 +17,13 @@ export function Reader() {
   const mon = read.ref?.startsWith("p:")
     ? view?.players.flatMap((p) => [p.active, ...p.bench]).find((m) => m && monRef(m.uid) === read.ref) ?? null
     : null;
-  return <aside class="reader" data-pinned={read.pinned || undefined}><CardText card={engine.card(read.key)} mon={mon} /></aside>;
+  const words = mon ? [...mon.conditions.map((c) => c[0]!.toUpperCase() + c.slice(1)), ...mon.effects, ...mon.tools.flatMap((t) => (t.key ? [engine.card(t.key).name] : []))] : [];
+  return (
+    <aside class="reader" data-pinned={read.pinned || undefined}>
+      <CardFace card={engine.card(read.key)} large />
+      {words.length > 0 && <ul class="text-now">{words.map((w) => <li key={w}>{w}</li>)}</ul>}
+    </aside>
+  );
 }
 
 type Use = (() => void) | null;

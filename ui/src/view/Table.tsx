@@ -1,20 +1,18 @@
-import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { useStore } from "../lib/store.ts";
-import { otherSeat } from "../app/match.ts";
+import { otherSeat, type Step } from "../app/match.ts";
 import { PLAY_ZONE, cardRef, monRef, readChoice, type Asked, type Touch } from "../model/actions.ts";
-import type { CardRef, LegalAction, EnergyType, Game, PlayerView, Pokemon, Ref, Seat, View } from "../engine/types.ts";
+import type { CardRef, LegalAction, Game, PlayerView, Pokemon, Ref, Seat, View } from "../engine/types.ts";
 import { movesOf } from "../model/attacks.ts";
-import { deckType } from "../model/deck.ts";
+import { Arena } from "./Arena.tsx";
 import { CardBack, CardFace } from "./CardFace.tsx";
 import { ChoiceDialog } from "./Choice.tsx";
 import { useApp } from "./context.ts";
-import { Icon, KindGlyph, Orb } from "./glyphs.tsx";
-import { Land } from "./Land.tsx";
+import { Icon, Orb } from "./glyphs.tsx";
 import { Log } from "./Log.tsx";
-import { Motion } from "./motion.ts";
+import { Motion } from "./motion.tsx";
 import { Piece, type Mark } from "./Piece.tsx";
-import { CardText, Reader } from "./Reader.tsx";
-
+import { Reader } from "./Reader.tsx";
 
 export function Table() {
   const app = useApp();
@@ -23,13 +21,16 @@ export function Table() {
   const { showBotHand, turnTable, art } = useStore(settings, (s) => s);
   const menu = useStore(screen, (s) => s.menu);
   const aside = useStore(screen, (s) => s.aside);
+  const log = useStore(screen, (s) => s.log);
   const root = useRef<HTMLDivElement>(null);
   const motion = useRef<Motion | null>(null);
-  const step = state.steps[state.at]!;
+  const now = state.steps[state.at]!;
+  // An attack is seen before what it did: until then the table still shows the position before it.
+  const [step, setShown] = useState<Step>(now);
+  const busy = step !== now;
   const view = step.all;
-  const config = state.config!;
   const human = match.human;
-  const may = match.mayAct;
+  const may = match.mayAct && !busy;
   const touch = state.touch!;
 
   // Who sits at the near side.
@@ -41,14 +42,32 @@ export function Table() {
   for (const seat of [0, 1] as Seat[]) if (open(seat)) for (const c of view.players[seat].hand) inSight.add(c.iid);
   const asked: Asked | null = may ? readChoice(view, touch, inSight, (k) => engine.card(k).name) : null;
   const dialog = asked && (asked.listed.length > 0 || (asked.onTable.size === 0 && touch.done != null));
+  const fromHand = !!asked && !dialog && [...asked.onTable.keys()].every((r) => r.startsWith("c:"));
 
   // A new question is never put aside already.
   useEffect(() => screen.set({ aside: false, menu: null }), [state.at, state.steps]);
 
   useLayoutEffect(() => {
-    motion.current ??= new Motion(root.current!);
-    motion.current.show(step, state.via === "move" && settings.get().speed < 5, near);
+    const m = (motion.current ??= new Motion(root.current!, app));
+    if (now === step) return;
+    const moves = state.via === "move" && settings.get().speed < 5 && m.ready;
+    let gone = false;
+    const swap = () => {
+      if (gone) return;
+      m.remember(now);
+      setShown(now);
+      screen.set({ busy: false });
+    };
+    if (moves && now.events.some((e) => e.e === "attack")) {
+      screen.set({ busy: true });
+      void m.strike(now, near).then(swap);
+    } else swap();
+    return () => { gone = true; };
+  }, [now]);
+  useLayoutEffect(() => {
+    motion.current!.show(step, state.via === "move" && settings.get().speed < 5, near);
   }, [step]);
+  useEffect(() => () => { motion.current?.clear(); screen.set({ busy: false, log: false }); }, []);
 
   const aimed = state.aim ? touch.aim.get(state.aim.from)?.to : null;
   const markOf = (ref: Ref): Mark => {
@@ -57,87 +76,105 @@ export function Table() {
     if (asked) return asked.onTable.has(ref) ? "target" : null;
     return touch.direct.has(ref) || touch.aim.has(ref) ? "ready" : null;
   };
-  const side = (seat: Seat) => ({ seat, view, p: view.players[seat], markOf, menu, touch, may: may && view.toAct === seat });
+  const side = (seat: Seat) => ({ seat, view, p: view.players[seat], markOf, touch, may: may && view.toAct === seat });
+  const turn = view.phase === "main" ? (view.active === near ? "near" : "far") : null;
 
   return (
-    <div class="table" ref={root} data-aiming={state.aim?.kind} data-turn={view.phase === "main" ? (view.active === near ? "near" : "far") : undefined} data-art={art || undefined}>
-      <Mat near={deckType(engine, config.decks[near])} far={deckType(engine, config.decks[far])} turn={view.phase === "main" ? (view.active === near ? "near" : "far") : null} />
-      <div class="left">
-        <MenuBar />
-        <Reader />
-        <Log />
-      </div>
-      <main class="middle">
-        <Hand {...side(far)} open={open(far)} far />
-        <div class="half" data-far>
-          <Prizes p={view.players[far]} far />
-          <Piles seat={far} p={view.players[far]} far />
-          <Bench {...side(far)} far />
-          <Front {...side(far)} far />
-        </div>
+    <div class="table" ref={root} data-aiming={state.aim?.kind} data-turn={turn ?? undefined} data-art={art || undefined}
+      data-asked={dialog && !aside ? "list" : fromHand ? "hand" : asked ? "table" : undefined} data-menu={menu ? "" : undefined}>
+      <Arena turn={turn} />
+      <div class="stage">
+        {([far, near] as const).map((seat) => {
+          const s = { ...side(seat), far: seat === far };
+          return [
+            <Bench key={`b${seat}`} {...s} />,
+            <Prizes key={`p${seat}`} p={s.p} far={s.far} />,
+            <Piles key={`d${seat}`} seat={seat} p={s.p} far={s.far} />,
+            <div key={`a${seat}`} class="front" data-far={s.far || undefined}>{s.p.active
+              ? <Piece mon={s.p.active} active mark={markOf(monRef(s.p.active.uid))} ability={s.may && !!abilityOf(touch, s.p.active)} />
+              : <span class="slot" />}</div>,
+          ];
+        })}
         <Centre view={view} mark={markOf("stadium")} />
         <Zone />
-        <div class="half">
-          <Front {...side(near)} />
-          <Bench {...side(near)} />
-          <Prizes p={view.players[near]} />
-          <Piles seat={near} p={view.players[near]} />
-        </div>
+        <Score view={view} near={near} />
+        <div class="veil-board" />
+        <Hand {...side(far)} open={open(far)} far />
         <Hand {...side(near)} open={open(near)} />
-        <Zoom view={view} touch={touch} may={may} />
-        <Ribbon asked={asked} touch={touch} aside={!!dialog && aside} />
-        {dialog && <ChoiceDialog deck={view.choice?.kind === "take" ? searched(step.game, view) : []} asked={asked} done={touch.done} source={view.choice?.source?.key ?? null} />}
-      </main>
-      <div class="right">
-        <Plate seat={far} p={view.players[far]} name={match.seatName(far)} far />
-        <Dial />
-        <Plate seat={near} p={view.players[near]} name={match.seatName(near)} />
+        <Sheet view={view} touch={touch} may={may} />
+        <Ribbon asked={dialog && !aside ? null : asked} touch={touch} aside={!!dialog && aside} low={!fromHand} />
+        {dialog && <ChoiceDialog deck={view.choice?.kind === "take" ? searched(step.game, view) : []} asked={asked} done={touch.done} source={view.resolving ? null : view.choice?.source?.key ?? null} />}
+        {view.resolving && <div class="resolving" data-flip={`c${view.resolving.iid}`} data-aside={(asked && !dialog && !fromHand) || undefined}><CardFace card={engine.card(view.resolving.key)} large /></div>}
+        <Reader />
+        <Tools />
+        <Dial view={view} busy={busy} />
       </div>
+      {log && <aside class="logbox"><header><h2>Moves</h2><button type="button" class="tool" aria-label="Close" onClick={() => screen.set({ log: false })}><Icon name="close" /></button></header><Log /></aside>}
       {view.phase === "over" && state.at === state.steps.length - 1 && <Result view={view} />}
     </div>
   );
 }
 
-function MenuBar() {
+function Tools() {
   const { match, screen } = useApp();
+  useStore(match.state, (s) => s);
+  const log = useStore(screen, (s) => s.log);
   return (
-    <nav class="menubar">
-      <button type="button" class="tool" onClick={() => match.leave()} title="Back to the start screen"><Icon name="close" /></button>
-      <button type="button" class="tool" onClick={() => screen.set({ panel: { t: "saves" } })} title="Save and load"><Icon name="save" /></button>
-      <button type="button" class="tool" onClick={() => screen.set({ panel: { t: "settings" } })} title="Players and settings"><Icon name="menu" /></button>
-      <span class="grow" />
-      <button type="button" class="tool" disabled={!match.canUndo} onClick={() => match.undo()} title="Undo (Z)"><Icon name="undo" /></button>
-      <button type="button" class="tool" disabled={!match.canRedo} onClick={() => match.redo()} title="Redo (Y)"><Icon name="redo" /></button>
-    </nav>
+    <>
+      <nav class="tools tools--left">
+        <button type="button" class="tool" onClick={() => match.leave()} title="Back to the start screen"><Icon name="close" /></button>
+      </nav>
+      <nav class="tools tools--right">
+        <button type="button" class="tool" onClick={() => screen.set({ panel: { t: "saves" } })} title="Save and load"><Icon name="save" /></button>
+        <button type="button" class="tool" onClick={() => screen.set({ panel: { t: "settings" } })} title="Players and settings"><Icon name="gear" /></button>
+      </nav>
+      <nav class="tools tools--time">
+        <button type="button" class="tool hex" disabled={!match.canUndo} onClick={() => match.undo()} title="Undo (Z)"><Icon name="undo" /></button>
+        <button type="button" class="tool hex" disabled={!match.canRedo} onClick={() => match.redo()} title="Redo (Y)"><Icon name="redo" /></button>
+        <button type="button" class="tool hex" aria-pressed={log} onClick={() => screen.set({ log: !log })} title="All moves"><Icon name="log" /></button>
+      </nav>
+    </>
   );
 }
 
-type SideProps = { seat: Seat; view: View; p: PlayerView; markOf(ref: Ref): Mark; menu: Ref | null; touch: Touch; may: boolean; far?: boolean };
+type SideProps = { seat: Seat; view: View; p: PlayerView; markOf(ref: Ref): Mark; touch: Touch; may: boolean; far?: boolean };
 
+/** The same card twice is one pile with a number, as long as nothing tells the copies apart. */
 function Hand({ p, seat, open, far, markOf }: SideProps & { open: boolean }) {
   const { engine } = useApp();
-  const n = p.hand.length;
+  const piles = new Map<string, CardRef[]>();
+  for (const c of p.hand) {
+    const k = open && c.key ? c.key : `#${c.iid}`;
+    const pile = piles.get(k);
+    if (pile) pile.push(c);
+    else piles.set(k, [c]);
+  }
+  const n = piles.size;
   return (
-    <div class="hand" data-far={far || undefined} data-open={open || undefined} data-hand={seat} style={{ "--n": Math.max(n - 1, 1) }}>
-      {p.hand.map((c: CardRef, i) => {
-        const ref = cardRef(c.iid);
-        const mark = markOf(ref);
+    <div class="hand" data-far={far || undefined} data-open={open || undefined} data-hand={seat} style={{ "--n": n }}>
+      {[...piles].map(([k, cards], i) => {
+        const top = cards.find((c) => markOf(cardRef(c.iid))) ?? cards[0]!;
+        const mark = markOf(cardRef(top.iid));
         return (
-          <div class="card" key={c.iid} data-flip={`c${c.iid}`} data-ref={open ? ref : undefined} data-read={open && c.key ? c.key : undefined} data-mark={mark ?? undefined} style={{ "--i": i, "--f": i - (n - 1) / 2 }}>
-            {open && c.key ? <CardFace card={engine.card(c.key)} /> : <CardBack />}
+          <div class="card" key={k} data-flip={`c${top.iid}`} data-ref={open ? cardRef(top.iid) : undefined} data-read={open && top.key ? top.key : undefined} data-mark={mark ?? undefined} style={{ "--i": i }}>
+            {cards.filter((c) => c !== top).slice(0, 2).map((c, j) => <span class="card-under" key={c.iid} data-flip={`c${c.iid}`} style={{ "--j": j + 1 }}><CardFace card={engine.card(c.key!)} /></span>)}
+            {open && top.key ? <CardFace card={engine.card(top.key)} /> : <CardBack />}
+            {cards.length > 1 && <b class="count">{cards.length}</b>}
           </div>
         );
       })}
+      {far && <b class="hand-count">{p.hand.length}</b>}
     </div>
   );
 }
 
-function Bench({ p, far, markOf, menu, touch, may }: SideProps) {
-  const free = Math.max(0, p.benchMax - p.bench.length);
+function Bench({ p, far, markOf, touch, may }: SideProps) {
+  const { match } = useApp();
+  const aim = useStore(match.state, (s) => s.aim);
   return (
-    <div class="bench" data-far={far || undefined} style={{ "--slots": Math.max(5, p.benchMax) }}>
-      {p.bench.map((m) => <Spot key={m.uid} mon={m} mark={markOf(monRef(m.uid))} menu={menu} ability={may && !!abilityOf(touch, m)} />)}
-      {Array.from({ length: free }, (_, i) => <span class="slot" key={`s${i}`} data-ref={far ? undefined : PLAY_ZONE} />)}
+    <div class="bench" data-far={far || undefined} data-ref={far ? undefined : PLAY_ZONE} data-open={(!far && aim?.kind === "play") || undefined}
+      style={{ "--slots": Math.max(5, p.benchMax, p.bench.length) }}>
+      {p.bench.map((m) => <Piece key={m.uid} mon={m} active={false} mark={markOf(monRef(m.uid))} ability={may && !!abilityOf(touch, m)} />)}
     </div>
   );
 }
@@ -145,84 +182,13 @@ function Bench({ p, far, markOf, menu, touch, may }: SideProps) {
 /** Whether an Ability can be used is the engine's to say: some work once a turn, some as often as you like. */
 const abilityOf = (touch: Touch, mon: Pokemon) => touch.direct.get(monRef(mon.uid))?.find((l) => l.action.a === "ability") ?? null;
 
-function Spot({ mon, mark, menu, ability, active = false }: { mon: Pokemon; mark: Mark; menu: Ref | null; ability: boolean; active?: boolean }) {
-  const ref = monRef(mon.uid);
-  return (
-    <div class="spot" data-active={active || undefined}>
-      <Piece mon={mon} active={active} mark={mark} menu={menu === ref} ability={ability} />
-    </div>
-  );
-}
-
-/** The Active Spot, and beside it what the Pokémon there can do. */
-function Front({ seat, view, p, far, markOf, menu, touch, may }: SideProps) {
-  const mon = p.active;
-  return (
-    <div class="front" data-far={far || undefined}>
-      <span class="platform" />
-      <Moves mon={mon} foe={view.players[otherSeat(seat)].active} touch={touch} may={may} far={!!far} />
-      {mon ? <Spot mon={mon} mark={markOf(monRef(mon.uid))} menu={menu} ability={may && !!abilityOf(touch, mon)} active /> : <span class="slot slot--active" />}
-    </div>
-  );
-}
-
-function Moves({ mon, foe, touch, may, far }: { mon: Pokemon | null; foe: Pokemon | null; touch: Touch; may: boolean; far: boolean }) {
-  const { engine, match, screen } = useApp();
-  if (!mon?.key || mon.hidden) return <div class="moves" />;
-  const card = engine.card(mon.key);
-  const types = mon.types.length ? mon.types : card.type ? [card.type] : [];
-  const weak = foe?.weakness != null && types.some((t) => t.toLowerCase() === foe.weakness!.toLowerCase());
-  const ability = may ? abilityOf(touch, mon) : null;
-  const all = movesOf(mon, (key) => engine.card(key));
-  const copied = all.filter((a) => a.from);
-  // A Mew ex may copy a dozen attacks. Beside the card there is room for two, the card itself lists them all.
-  const moves = copied.length > 2 ? all.filter((a) => !a.from) : all;
-  return (
-    <div class="moves" data-far={far || undefined}>
-      {card.abilities.map((a, i) => (
-        <MoveButton key={a.name} action={i === 0 ? ability : null} onAct={(l) => match.act(l)} title={a.text}>
-          <span class="move-tag">Ability</span><span class="move-name">{a.name}</span>
-        </MoveButton>
-      ))}
-      {moves.map((a) => (
-        <MoveButton key={a.n} action={may ? touch.attacks.get(a.n) ?? null : null} onAct={(l) => match.act(l)} title={a.text}
-          type={a.cost.find((t) => t !== "colorless") ?? card.type ?? "colorless"}>
-          <span class="cost">{a.cost.map((t, i) => <Orb key={i} type={t} />)}</span>
-          <span class="move-name">{a.name}</span>{weak && a.damage && <i class="move-weak">Weak to it</i>}<b>{a.damage}</b>
-        </MoveButton>
-      ))}
-      {copied.length > moves.filter((a) => a.from).length && (
-        <button type="button" class="move move--more" data-type={types[0]?.toLowerCase() ?? "colorless"} data-ready={(may && copied.some((a) => touch.attacks.has(a.n))) || undefined} onClick={() => screen.set({ menu: monRef(mon.uid) })}>
-          <span class="move-name">Copied attacks</span><b>{copied.length}</b>
-        </button>
-      )}
-      {!far && (
-        <MoveButton action={may ? touch.retreat : null} onAct={(l) => match.act(l)} title="Switch with a Benched Pokémon">
-          <span class="cost">{mon.retreatCost ? Array.from({ length: mon.retreatCost }, (_, i) => <Orb key={i} type="colorless" />) : null}</span>
-          <span class="move-name">Retreat{mon.retreatCost ? "" : " for free"}</span>
-        </MoveButton>
-      )}
-    </div>
-  );
-}
-
-function MoveButton({ action, onAct, title, type, children }: { type?: EnergyType; action: LegalAction | null; onAct(l: LegalAction): void; title: string; children: preact.ComponentChildren }) {
-  return <button type="button" class="move" data-type={type ?? "none"} disabled={!action} title={title} onClick={() => action && onAct(action)}>{children}</button>;
-}
-
 function Centre({ view, mark }: { view: View; mark: Mark }) {
   const { engine } = useApp();
   const s = view.stadium;
-  return (
-    <div class="centre">
-      {s && (
-        <button type="button" class="stadium" data-ref="stadium" data-read={s.key} data-mark={mark ?? undefined} data-flip={`c${s.iid}`}>
-          <span class="stadium-glyph"><KindGlyph card={engine.card(s.key)} /></span>
-          <span class="stadium-name"><small>Stadium</small>{engine.card(s.key).name}</span>
-        </button>
-      )}
-      {view.resolving && <div class="resolving" data-flip={`c${view.resolving.iid}`}><CardFace card={engine.card(view.resolving.key)} /></div>}
-    </div>
+  return s && (
+    <button type="button" class="stadium" data-ref="stadium" data-read={s.key} data-mark={mark ?? undefined} data-flip={`c${s.iid}`} aria-label={`Stadium: ${engine.card(s.key).name}`}>
+      <CardFace card={engine.card(s.key)} />
+    </button>
   );
 }
 
@@ -246,121 +212,158 @@ function Zone() {
   );
 }
 
-/** A Pokémon held up large, with everything it can do as buttons on the card. */
-function Zoom({ view, touch, may }: { view: View; touch: Touch; may: boolean }) {
+/** A Pokémon held up large. What it can do lies over the lower half of its card, and is pressed there. */
+function Sheet({ view, touch, may }: { view: View; touch: Touch; may: boolean }) {
   const { engine, match, screen } = useApp();
   const menu = useStore(screen, (s) => s.menu);
+  const box = useRef<HTMLDivElement>(null);
   const mon = menu && view.players.flatMap((p) => [p.active, ...p.bench]).find((m) => m && monRef(m.uid) === menu);
+  // It stands beside the Pokémon it belongs to, on the side with more room.
+  useLayoutEffect(() => {
+    const at = box.current?.closest(".table")?.querySelector(`.piece[data-ref="${menu}"]`)?.getBoundingClientRect();
+    if (at && box.current) box.current.dataset.side = at.left + at.width / 2 < innerWidth * 0.46 ? "right" : "left";
+  }, [menu]);
   if (!mon || !mon.key) return null;
   const card = engine.card(mon.key);
   const own = may ? touch.direct.get(menu!) ?? [] : [];
   const abilities = own.filter((l) => l.action.a === "ability");
-  const act = (l: LegalAction) => () => match.act(l);
+  const retreat = own.find((l) => l.action.a === "retreat") ?? null;
+  const under = mon.cards.slice(0, -1).flatMap((c) => (c.key ? [engine.card(c.key).name] : []));
+  const type = mon.types[0]?.toLowerCase() ?? card.type ?? "colorless";
+  const now = [
+    ...mon.conditions.map((c) => c[0]!.toUpperCase() + c.slice(1)), ...mon.effects,
+    ...mon.tools.flatMap((t) => (t.key ? [`${engine.card(t.key).name}: ${engine.card(t.key).text}`] : [])),
+    ...mon.energy.flatMap((e) => (e.key && engine.card(e.key).text ? [`${engine.card(e.key).name}: ${engine.card(e.key).text}`] : [])),
+    ...(under.length ? [`Evolved from ${under.join(", ")}`] : []),
+  ];
   return (
-    <div class="zoom" role="dialog" aria-label={card.name} onClick={(e) => e.target === e.currentTarget && screen.set({ menu: null })}>
+    <div class="zoom" ref={box} role="dialog" aria-label={card.name} data-type={type} key={menu!}>
       <div class="zoom-card">
-        <CardText card={card} mon={mon}
-          ability={(i) => (abilities[i] ? act(abilities[i]!) : null)}
-          attack={(n) => { const l = own.find((x) => x.action.a === "attack" && x.action.n === n); return l ? act(l) : null; }} />
-        <div class="row">
-          {own.filter((l) => l.action.a === "retreat").map((l) => <button type="button" key="retreat" class="primary" onClick={act(l)}>Retreat</button>)}
-          <button type="button" onClick={() => screen.set({ menu: null })}>Close</button>
-        </div>
+        <CardFace card={card} large />
+        <span class="piece-hp">{mon.hp}<Orb type={type as Parameters<typeof Orb>[0]["type"]} /></span>
+        {mon.damage > 0 && <b class="piece-damage">{mon.damage}</b>}
+      </div>
+      <div class="deeds">
+        {card.abilities.map((a, i) => (
+          <Deed key={a.name} use={abilities[i] ?? null}><header><span><b>{a.name}</b><i class="tag">Ability</i></span></header><p>{a.text}</p></Deed>
+        ))}
+        {movesOf(mon, (key) => engine.card(key)).map((a) => (
+          <Deed key={a.n} use={own.find((x) => x.action.a === "attack" && x.action.n === a.n) ?? null}>
+            <header><span><b>{a.name}</b><span class="cost">{a.cost.map((t, i) => <Orb key={i} type={t} />)}</span>{a.from && <small>from {a.from}</small>}</span>{a.damage && <strong>{a.damage}</strong>}</header>
+            {a.text && <p>{a.text}</p>}
+          </Deed>
+        ))}
+        <footer>
+          <dl>
+            <dt>weakness</dt><dd>{card.weakness ? <><Orb type={card.weakness} /> ×2</> : "none"}</dd>
+            <dt>resistance</dt><dd>{card.resistance ? <><Orb type={card.resistance} /> −30</> : "none"}</dd>
+          </dl>
+          <button type="button" class="part retreat" disabled={!retreat} onClick={() => match.act(retreat)}>
+            <b>retreat</b><span class="cost">{mon.retreatCost ? Array.from({ length: mon.retreatCost }, (_, i) => <Orb key={i} type="colorless" />) : "free"}</span>
+          </button>
+        </footer>
+        {now.length > 0 && <ul class="text-now">{now.map((t) => <li key={t}>{t}</li>)}</ul>}
       </div>
     </div>
   );
 }
 
-/** One line over the hand that says what is asked for. */
-function Ribbon({ asked, touch, aside }: { asked: Asked | null; touch: Touch; aside: boolean }) {
+function Deed({ use, children }: { use: LegalAction | null; children: preact.ComponentChildren }) {
+  const { match } = useApp();
+  return <button type="button" class={use ? "deed part" : "deed"} disabled={!use} onClick={() => match.act(use)}>{children}</button>;
+}
+
+/** What is asked for, across the table: a blue band for cards of the hand, a white one for the table. */
+function Ribbon({ asked, touch, aside, low }: { asked: Asked | null; touch: Touch; aside: boolean; low: boolean }) {
   const { match, screen } = useApp();
   const aim = useStore(match.state, (s) => s.aim);
-  if (aim?.kind === "play") return null;
-  if (aim) {
+  if (aim && aim.kind !== "play") {
     return (
-      <div class="ribbon"><span>{aim.kind === "evolve" ? "Evolve which Pokémon?" : "Attach it to which Pokémon?"}</span>
+      <div class="ribbon" data-low><span>{aim.kind === "evolve" ? "Evolve which Pokémon?" : "Attach it to which Pokémon?"}</span>
         <button type="button" onClick={() => match.aim(null)}>Cancel</button></div>
     );
   }
-  if (aside) return <div class="ribbon"><span>{asked?.prompt}</span><button type="button" class="primary" onClick={() => screen.set({ aside: false })}>Back to the choice</button></div>;
+  if (aim) return null;
+  if (aside) return <div class="ribbon" data-low><span>{asked?.prompt}</span><button type="button" class="primary" onClick={() => screen.set({ aside: false })}>Back to the choice</button></div>;
   if (!asked || asked.listed.length || !asked.onTable.size) return null;
   return (
-    <div class="ribbon"><span>{asked.prompt}</span>
+    <div class="ribbon" data-low={low || undefined}><span>{asked.prompt}</span>
       {touch.done && <button type="button" class="primary" onClick={() => match.act(touch.done)}>{touch.done.label || "Done"}</button>}</div>
   );
 }
 
-/** Six Prize cards, face down, as they lie on a mat. */
+/** Six Prize cards, face down, side by side under one another. */
 function Prizes({ p, far }: { p: PlayerView; far?: boolean }) {
   return (
     <div class="prizes" data-far={far || undefined} title={`${p.prizes.length} Prize cards left`} aria-label={`${p.prizes.length} Prize cards left`}>
-      {Array.from({ length: 6 }, (_, i) => p.prizes[i]
-        ? <span key={p.prizes[i]!.iid} class="prize" data-flip={`c${p.prizes[i]!.iid}`}><CardBack /></span>
-        : <span key={`gone${i}`} class="prize slot" />)}
-      {p.prizes.length > 0 && <b>{p.prizes.length}</b>}
+      {p.prizes.map((c, i) => <span key={c.iid} class="prize" data-flip={`c${c.iid}`} style={{ "--i": i }}><CardBack /></span>)}
+      <b class="tab">{p.prizes.length}</b>
     </div>
   );
 }
 
 function Piles({ seat, p, far }: { seat: Seat; p: PlayerView; far?: boolean }) {
   const { engine, screen } = useApp();
-  const top = p.discard.at(-1)?.key;
+  const top = p.discard.at(-1);
   return (
     <div class="piles" data-far={far || undefined}>
-      <div class="pile" data-ref={`deck:${seat}`} data-deck={seat}>{p.deckCount ? <CardBack /> : <span class="slot" />}<b>{p.deckCount}</b><small>Deck</small></div>
-      <button type="button" class="pile" data-discard={seat} onClick={() => screen.set({ panel: { t: "pile", seat, pile: "discard" } })}>
-        {top ? <CardFace card={engine.card(top)} /> : <span class="slot" />}<b>{p.discard.length}</b><small>Discard</small>
+      <div class="pile" data-ref={`deck:${seat}`} data-deck={seat} title={`${p.deckCount} cards in the deck`} style={{ "--thick": Math.ceil(p.deckCount / 8) }}>{p.deckCount > 0 && <CardBack />}</div>
+      <button type="button" class="pile" data-discard={seat} title={`${p.discard.length} cards in the discard pile`} style={{ "--thick": Math.ceil(p.discard.length / 8) }} onClick={() => screen.set({ panel: { t: "pile", seat, pile: "discard" } })}>
+        {top?.key && <span data-flip={`c${top.iid}`} key={top.iid}><CardFace card={engine.card(top.key)} /></span>}
+        {p.discard.length > 0 && <b class="count">{p.discard.length}</b>}
       </button>
+      <b class="tab">{p.deckCount}</b>
     </div>
   );
 }
 
-/** Name, hand, and what this turn still allows. */
-function Plate({ seat, p, name, far }: { seat: Seat; p: PlayerView; name: string; far?: boolean }) {
+/** Prizes to go on either side, and what this turn still allows. */
+function Score({ view, near }: { view: View; near: Seat }) {
   const { match } = useApp();
-  const view = match.step!.all;
-  const mine = view.phase === "main" && view.active === seat;
-  const left = view.phase === "setup" ? 6 : p.prizes.length;
-  return (
-    <section class="plate" data-far={far || undefined} data-turn={mine || undefined}>
-      <header><b>{name}</b><span>{p.hand.length} in hand</span></header>
-      <div class="balls" aria-label={`${left} Prizes to go`}>{Array.from({ length: 6 }, (_, i) => <i key={i} data-won={i < 6 - left || undefined} />)}</div>
-      <ul class="used" aria-label="This turn">
-        {([["Energy", p.energyUsed], ["Supporter", p.supporterUsed], ["Retreat", p.retreated]] as const).map(([what, used]) => (
-          <li key={what} data-used={(mine && used) || undefined} data-off={!mine || undefined}>{what}</li>
-        ))}
-      </ul>
-      {p.itemsLocked && <p>No Items this turn</p>}
-    </section>
-  );
+  const row = (seat: Seat) => {
+    const p = view.players[seat];
+    const mine = view.phase === "main" && view.active === seat;
+    const left = view.phase === "setup" ? 6 : p.prizes.length;
+    return (
+      <section class="score-side" data-far={seat !== near || undefined} data-turn={mine || undefined} title={`${match.seatName(seat)}: ${left} Prizes to go`}>
+        <b>{left}</b><span>{match.seatName(seat)}</span>
+        <ul aria-label="Still open this turn">
+          <li data-open={(mine && !p.energyUsed) || undefined} title={p.energyUsed ? "Energy attached" : "Energy not yet attached"}><Icon name="energy" /></li>
+          <li data-open={(mine && !p.supporterUsed) || undefined} title={p.supporterUsed ? "Supporter played" : "No Supporter played yet"}><Icon name="person" /></li>
+          <li data-open={(mine && !p.retreated) || undefined} title={p.retreated ? "Retreated" : "Not yet retreated"}><Icon name="swap" /></li>
+          {p.itemsLocked && <li data-locked title="No Items this turn"><Icon name="close" /></li>}
+        </ul>
+      </section>
+    );
+  };
+  return <div class="score">{row(otherSeat(near))}{row(near)}<small>{view.phase === "setup" ? "Setup" : `Turn ${view.turn}`}</small></div>;
 }
 
 /** The big button: end the turn, or what the bots are doing. */
-function Dial() {
+function Dial({ view, busy }: { view: View; busy: boolean }) {
   const { match, settings } = useApp();
-  const { paused, thinking, at, steps, touch, config } = useStore(match.state, (s) => s);
+  const { paused, thinking, touch, config } = useStore(match.state, (s) => s);
   const speed = useStore(settings, (s) => s.speed);
-  const view = steps[at]!.all;
-  const may = match.mayAct;
+  const may = match.mayAct && !busy;
   const bots = config!.players.some((p) => p !== "you");
-  const turn = view.phase === "setup" ? "Setup" : `Turn ${view.turn}`;
-  const botActs = view.toAct != null && !match.isHuman(view.toAct);
+  const toAct = match.step!.all.toAct;
+  const botActs = toAct != null && !match.isHuman(toAct);
+  const only = touch && ![...touch.direct.keys()].some((r) => !r.startsWith("p:") || touch.direct.get(r)!.some((l) => l.action.a !== "retreat")) && !touch.aim.size;
   return (
     <div class="dialbox">
-      <span class="dial-turn">{turn}</span>
-      {may || !botActs ? (
-        <button type="button" class="dial" disabled={!touch?.end || !may} data-only={(touch && !touch.direct.size && !touch.aim.size) || undefined} onClick={() => match.act(touch?.end)}>
-          <span>{view.phase === "over" ? "Game over" : may && view.choice ? "Choose" : may ? "End turn" : "Wait"}</span>
+      {!botActs ? (
+        <button type="button" class="dial" disabled={!touch?.end || !may} data-only={only || undefined} onClick={() => match.act(touch?.end)}>
+          <span>{view.phase === "over" ? "Game over" : may && view.choice ? "Choose" : "End turn"}</span>
         </button>
       ) : (
-        <button type="button" class="dial dial--bot" onClick={() => match.setPaused(!paused)}>
-          <span><Icon name={paused ? "play" : "pause"} />{paused ? "Play on" : thinking ? "Thinking" : "Pause"}</span>
+        <button type="button" class="dial dial--bot" onClick={() => match.setPaused(!paused)} title={paused ? "Play on (P)" : "Pause the bot (P)"}>
+          <span><Icon name={paused ? "play" : "pause"} />{paused ? "Play on" : thinking ? "Thinking" : "Bot plays"}</span>
         </button>
       )}
       {bots && (
         <div class="tempo">
-          <button type="button" class="tool" disabled={!paused || !botActs} onClick={() => void match.stepOnce()} title="One move of the bot">Step</button>
-          <input type="range" min="1" max="5" value={speed} aria-label="Speed of the bot" onInput={(e) => settings.set({ speed: Number(e.currentTarget.value) })} />
+          <button type="button" disabled={!paused || !botActs} onClick={() => void match.stepOnce()} title="One move of the bot">Step</button>
+          <input type="range" min="1" max="5" value={speed} aria-label="Speed of the bot" title="Speed of the bot" onInput={(e) => settings.set({ speed: Number(e.currentTarget.value) })} />
         </div>
       )}
     </div>
@@ -375,9 +378,15 @@ function Result({ view }: { view: View }) {
   const { match, screen } = useApp();
   const w = view.result?.winner;
   const human = match.human;
-  const title = w == null ? "A draw" : human == null ? `${match.seatName(w)} wins` : w === human ? "You win" : "The bot wins";
+  const title = w == null ? "Draw" : human == null ? `${match.seatName(w)} wins` : w === human ? "Victory" : "Defeat";
+  const tone = w == null ? "draw" : human == null ? (w === 0 ? "win" : "loss") : w === human ? "win" : "loss";
   return (
-    <div class="result" role="dialog" aria-label={title}>
+    <div class="result" role="dialog" aria-label={title} data-tone={tone}>
+      <svg viewBox="0 0 200 190" aria-hidden="true">
+        <path class="star-rim" d="m100 8 27 55 61 9-44 43 10 60-54-28-54 28 10-60L12 72l61-9Z" />
+        <path class="star" d="m100 24 21 44 48 7-35 34 8 48-42-22-42 22 8-48-35-34 48-7Z" />
+        <path class="star-ball" fill-rule="evenodd" d="M100 62a34 34 0 1 1 0 68 34 34 0 0 1 0-68Zm-28 37a28 28 0 0 0 56 0h-16a12 12 0 0 1-24 0Zm56-6a28 28 0 0 0-56 0h16a12 12 0 0 1 24 0Z" />
+      </svg>
       <h2>{title}</h2>
       <p>{REASON[view.result?.reason ?? ""] ?? view.result?.reason}, turn {view.turn}</p>
       <div>
@@ -386,16 +395,6 @@ function Result({ view }: { view: View }) {
         <button type="button" onClick={() => screen.set({ panel: { t: "saves" } })}>Save</button>
         <button type="button" onClick={() => match.leave()}>Start screen</button>
       </div>
-    </div>
-  );
-}
-
-/** The battlefield: each player's half is a landscape of their deck's type, with a platform for the Active Pokémon. */
-export function Mat({ near, far, turn }: { near: ReturnType<typeof deckType>; far: ReturnType<typeof deckType>; turn: "near" | "far" | null }) {
-  return (
-    <div class="mat" aria-hidden="true" data-turn={turn ?? undefined}>
-      <Land type={far} far />
-      <Land type={near} />
     </div>
   );
 }

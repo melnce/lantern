@@ -19,6 +19,10 @@ export type Screen = {
   toast: string | null;
   /** The dialog of a choice is put aside to see the table. */
   aside: boolean;
+  /** The list of moves is open. */
+  log: boolean;
+  /** A move is still being shown; the table does not listen. */
+  busy: boolean;
 };
 
 export type App = { engine: Engine; match: Match; settings: SettingsStore; screen: Store<Screen>; toast(text: string): void };

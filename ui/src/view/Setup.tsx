@@ -1,14 +1,14 @@
-/** Before a match: the same mat, with both sides waiting for a deck. */
+/** Before a match: the empty arena, with both sides waiting for a deck. */
 import { useState } from "preact/hooks";
 import { useStore } from "../lib/store.ts";
 import { randomSeed } from "../app/match.ts";
 import { lastGame } from "../app/saves.ts";
 import type { Mode } from "../app/settings.ts";
 import type { Seat } from "../engine/types.ts";
-import { deckAce, deckType } from "../model/deck.ts";
+import { deckAce } from "../model/deck.ts";
 import { CardFace } from "./CardFace.tsx";
 import { useApp } from "./context.ts";
-import { Mat } from "./Table.tsx";
+import { Arena } from "./Arena.tsx";
 
 const MODES: Array<[Mode, string]> = [["vs-bot", "Play the bot"], ["both", "Play both sides"], ["watch", "Watch two bots"]];
 export const SEATS: Record<Mode, [string, string]> = { "vs-bot": ["You", "Bot"], both: ["Blue", "Red"], watch: ["Blue bot", "Red bot"] };
@@ -39,7 +39,7 @@ export function Setup() {
   };
   return (
     <main class="setup">
-      <Mat near={deckType(engine, s.decks[0])} far={deckType(engine, s.decks[1])} turn={null} />
+      <Arena turn={null} />
       <div class="segmented setup-mode" role="radiogroup" aria-label="Mode">
         {MODES.map(([mode, label]) => <button type="button" key={mode} role="radio" aria-checked={s.mode === mode} onClick={() => settings.set({ mode })}>{label}</button>)}
       </div>
@@ -71,7 +71,7 @@ function SetupSeat({ seat, name, bot }: { seat: Seat; name: string; bot: boolean
   const policy = engine.policies.find((p) => p.id === s.bots[seat]);
   return (
     <section class="setup-seat" data-seat={seat}>
-      <button type="button" class="setup-ace" onClick={() => screen.set({ panel: { t: "pick", seat } })} aria-label={`${name}: choose a deck`}>{ace && <CardFace card={ace} />}</button>
+      <button type="button" class="setup-ace" onClick={() => screen.set({ panel: { t: "pick", seat } })} aria-label={`${name}: choose a deck`}>{ace && <CardFace card={ace} large />}</button>
       <div>
         <span class="setup-name">{name}</span>
         <button type="button" class="setup-deck" onClick={() => screen.set({ panel: { t: "pick", seat } })}>{deck?.name ?? "Choose a deck"}</button>

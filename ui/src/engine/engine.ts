@@ -24,7 +24,7 @@ export interface Thinker {
 /** A card the catalogue does not have still gets a face. */
 export const unknownCard = (key: string): Card => ({
   key, name: key, kind: "trainer", sub: "Item", type: null, hp: null, from: null, prizes: 1, abilities: [], attacks: [],
-  text: "", weakness: null, resistance: null, retreat: 0, image: null,
+  text: "", weakness: null, resistance: null, retreat: 0, image: null, scan: null,
 });
 
 /** `?sample=1`: a made-up position that shows the table and plays nothing. */

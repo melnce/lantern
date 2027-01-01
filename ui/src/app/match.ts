@@ -91,6 +91,9 @@ export class Match {
     return this.state.get().config?.players[seat] === "you";
   }
 
+  /** Until when the last move is being shown, by the page's clock. */
+  holdUntil = 0;
+
   get mayAct(): boolean {
     const seat = this.step?.all.toAct;
     return seat != null && this.isHuman(seat);
@@ -324,6 +327,8 @@ export class Match {
     try {
       const action = known ?? (await this.thinker.think(step.game, config.players[seat], randomSeed()));
       await beat;
+      // What is still moving on the table is seen to its end.
+      while (this.run === run && performance.now() < this.holdUntil) await wait(40);
       if (this.run !== run) return;
       this.play(action);
     } catch (err) {

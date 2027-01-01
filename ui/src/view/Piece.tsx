@@ -1,8 +1,8 @@
-/** A Pokémon in play. */
+/** A Pokémon in play: its card, and on it what has happened to it. */
 import { typeOf } from "../engine/catalog.ts";
 import type { Pokemon } from "../engine/types.ts";
 import { monRef } from "../model/actions.ts";
-import { Art } from "./CardFace.tsx";
+import { Art, CardFace } from "./CardFace.tsx";
 import { useApp } from "./context.ts";
 import { KindGlyph, Orb } from "./glyphs.tsx";
 
@@ -11,33 +11,32 @@ const SHORT: Record<string, string> = { poisoned: "Poisoned", burned: "Burned", 
 export type Mark = "ready" | "target" | "aiming" | null;
 
 /** `ability`: it has an Ability that can be used now. */
-export function Piece({ mon, active, mark, menu, ability }: { mon: Pokemon; active: boolean; mark: Mark; menu: boolean; ability: boolean }) {
+export function Piece({ mon, active, mark, ability }: { mon: Pokemon; active: boolean; mark: Mark; ability: boolean }) {
   const { engine } = useApp();
   const ref = monRef(mon.uid);
   if (mon.hidden || !mon.key) {
     return <div class="piece piece--hidden" data-active={active || undefined} data-ref={ref} data-flip={`p${mon.uid}`}><span class="back" /></div>;
   }
   const card = engine.card(mon.key);
-  const share = Math.max(0, mon.hp / mon.maxHp);
+  const type = typeOf(mon.types[0]) ?? card.type ?? "colorless";
   return (
-    <button type="button" class="piece" data-type={card.type ?? "colorless"} data-active={active || undefined} data-mark={mark ?? undefined}
-      data-menu={menu || undefined} data-ref={ref} data-flip={`p${mon.uid}`} data-read={mon.key}
+    <button type="button" class="piece" data-type={type} data-active={active || undefined} data-mark={mark ?? undefined}
+      data-ref={ref} data-flip={`p${mon.uid}`} data-read={mon.key} data-turned={mon.conditions.find((c) => c !== "poisoned" && c !== "burned")}
       aria-label={`${card.name}, ${mon.hp} of ${mon.maxHp} HP`}>
-      <span class="piece-body">
-        <span class="piece-art"><KindGlyph card={card} /><Art card={card} class="piece-print" /></span>
-        <span class="piece-name">{card.name}</span>
-        {card.prizes > 1 && <span class="piece-prizes" title={`Gives up ${card.prizes} Prize cards`}>{card.prizes}</span>}
-        {mon.conditions.length > 0 && (
-          <span class="piece-conditions">{mon.conditions.map((c) => <i key={c} data-condition={c}>{SHORT[c] ?? c}</i>)}</span>
-        )}
-        <span class="piece-hp" data-level={share <= 0.2 ? "low" : share <= 0.5 ? "half" : "high"}>
-          <b>{mon.hp}</b><small>/{mon.maxHp}</small>
-          <span class="bar"><em>HP</em><i><i style={{ width: `${share * 100}%` }} /></i></span>
-        </span>
+      <CardFace card={card} />
+      <span class="piece-hp" data-low={mon.hp <= mon.maxHp / 3 || undefined}>{mon.hp}<Orb type={type} /></span>
+      <span class="piece-marks">
+        {mon.damage > 0 && <b class="piece-damage" key={mon.damage}>{mon.damage}</b>}
+        {mon.conditions.map((c) => <i key={c} data-condition={c} title={SHORT[c]}>{SHORT[c]?.slice(0, 3) ?? c}</i>)}
+        {mon.effects.length > 0 && <i class="piece-effect" title={mon.effects.join("\n")}>!</i>}
       </span>
+      {mon.tools.length > 0 && (
+        <span class="piece-tools">
+          {mon.tools.map((t) => t.key && <span class="piece-tool" key={t.iid} data-read={t.key} title={engine.card(t.key).name}><KindGlyph card={engine.card(t.key)} /><Art card={engine.card(t.key)} class="piece-tool-print" /></span>)}
+        </span>
+      )}
       {mon.energy.length > 0 && <span class="piece-energy"><Energies mon={mon} /></span>}
-      {mon.tools.map((t) => <span class="piece-tool" key={t.iid} data-read={t.key ?? undefined}>{t.key ? engine.card(t.key).name : "Tool"}</span>)}
-      {ability && <span class="piece-ability" title="Ability ready" />}
+      {ability && <span class="piece-ability">Ability</span>}
     </button>
   );
 }

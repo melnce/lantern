@@ -51,6 +51,7 @@ export function bindPointer(root: HTMLElement, app: App): () => void {
   function tap(ref: Ref): boolean {
     const { touch, aim } = match.state.get();
     if (!touch) return false;
+    if (screen.get().busy) return true;
     if (!match.mayAct) return open(ref);
     if (aim) {
       if (aim.kind === "play") {
@@ -80,7 +81,7 @@ export function bindPointer(root: HTMLElement, app: App): () => void {
   }
 
   function beginDrag(): boolean {
-    if (!press?.ref?.startsWith("c:") || !press.el?.classList.contains("card") || !match.mayAct || match.step?.all.choice) return false;
+    if (!press?.ref?.startsWith("c:") || !press.el?.classList.contains("card") || !match.mayAct || screen.get().busy || match.step?.all.choice) return false;
     const { touch } = match.state.get();
     const onto = touch?.aim.get(press.ref);
     if (!onto && !touch?.direct.has(press.ref)) return false;
@@ -140,7 +141,9 @@ export function bindPointer(root: HTMLElement, app: App): () => void {
 
   window.addEventListener("pointermove", (e) => {
     if (!press) {
-      if (e.pointerType === "mouse" && !screen.get().read?.pinned) read(e.target, false);
+      // A card of the hand comes up by itself, a Pokémon held up large is read there.
+      const own = e.target instanceof Element && e.target.closest(".hand:not([data-far]), .zoom");
+      if (e.pointerType === "mouse" && !screen.get().read?.pinned) read(own ? null : e.target, false);
       return;
     }
     if (e.pointerId !== press.id) return;
@@ -159,13 +162,13 @@ export function bindPointer(root: HTMLElement, app: App): () => void {
     if (ghost && ref) return drop(ref, e.clientX, e.clientY);
     if (wasRead || Math.hypot(e.clientX - x, e.clientY - y) > DRAG_PX * 2) return;
     if (ref && tap(ref)) return;
-    const inMenu = e.target instanceof Element && e.target.closest(".zoom, .zone, .moves, .ribbon, .left, .right, .choice, .panel");
+    const inMenu = e.target instanceof Element && e.target.closest(".zoom, .zone, .ribbon, .tools, .dialbox, .logbox, .choice, .panel");
     if (!inMenu) {
       if (match.state.get().aim) match.aim(null);
       if (screen.get().menu) screen.set({ menu: null });
     }
     // A thing without an action is read. The next tap beside it puts the text away.
-    if (!(e.target instanceof Element && e.target.closest(".reader, .panel, .log"))) {
+    if (!(e.target instanceof Element && e.target.closest(".reader, .panel, .logbox"))) {
       if (ref || screen.get().read?.pinned) read(e.target, e.pointerType !== "mouse" || ref != null);
       if (!ref) screen.set({ read: null });
     }
@@ -182,7 +185,7 @@ export function bindPointer(root: HTMLElement, app: App): () => void {
       if (screen.get().panel) screen.set({ panel: null });
       else {
         match.aim(null);
-        screen.set({ menu: null, read: null });
+        screen.set({ menu: null, read: null, log: false });
       }
     } else if (screen.get().panel || !touch) return;
     else if (key === "z") match.undo();

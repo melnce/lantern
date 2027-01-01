@@ -26,7 +26,9 @@ export type Card = {
   weakness: EnergyType | null;
   resistance: EnergyType | null;
   retreat: number;
+  /** The picture as it is shown on the table, and the same one sharper. */
   image: string | null;
+  scan: string | null;
 };
 
 export type Deck = { id: string; name: string; note: string; cards: Array<{ key: string; count: number }> };

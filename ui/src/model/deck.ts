@@ -1,5 +1,5 @@
 import type { Engine } from "../engine/engine.ts";
-import type { Card, EnergyType } from "../engine/types.ts";
+import type { Card } from "../engine/types.ts";
 
 /** Pokémon first, then Trainers by kind, then Energy. */
 const ORDER = ["Basic", "Stage 1", "Stage 2", "Supporter", "Item", "Tool", "Stadium", "Special Energy", "Basic Energy"];
@@ -25,8 +25,4 @@ export function deckAce(engine: Engine, id: string): Card | null {
   mons.sort((a, b) => weight(b) - weight(a) || (b.card.hp ?? 0) - (a.card.hp ?? 0));
   const named = mons.filter((c) => place(c.card) < Infinity).sort((a, b) => place(a.card) - place(b.card));
   return (named[0] ?? mons[0])?.card ?? null;
-}
-
-export function deckType(engine: Engine, id: string): EnergyType {
-  return deckAce(engine, id)?.type ?? "colorless";
 }

@@ -99,7 +99,7 @@ export type Asked = {
 export function readChoice(view: View, touch: Touch, inSight: Set<number>, nameOf: (key: string) => string): Asked | null {
   const { choice } = view;
   if (!choice) return null;
-  const asked: Asked = { prompt: choice.prompt, onTable: new Map(), listed: [] };
+  const asked: Asked = { prompt: choice.prompt.replace(/ to$/, " to which Pokémon?"), onTable: new Map(), listed: [] };
   const mons = new Map(view.players.flatMap((p, seat) => [p.active, ...p.bench].flatMap((m) => (m ? [[m.uid, { m, seat }] as const] : []))));
   // All or nothing: a choice split between a dialog and the table would hide half of itself.
   const pointable = choice.options.every((o) => o.t === "pokemon" || (o.t === "card" && inSight.has(o.iid)));

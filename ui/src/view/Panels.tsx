@@ -213,7 +213,7 @@ function SettingsPanel() {
   const { engine, match, settings } = useApp();
   const s = useStore(settings, (v) => v);
   const config = useStore(match.state, (v) => v.config);
-  const check = (id: "showBotHand" | "turnTable" | "art", label: string) => (
+  const check = (id: "showBotHand" | "turnTable" | "art" | "sound", label: string) => (
     <label class="check"><input id={`set-${id}`} type="checkbox" checked={s[id]} onChange={(e) => settings.set({ [id]: e.currentTarget.checked })} />{label}</label>
   );
   return (
@@ -229,6 +229,7 @@ function SettingsPanel() {
       {config && <p>You can take over a side, or hand it to a bot, at any moment.</p>}
       {check("showBotHand", "Show the bot's hand")}
       {check("turnTable", "Turn the table to whoever moves when you play both sides")}
+      {check("sound", "Sounds")}
       {check("art", "Printed card pictures, where they can be loaded")}
       <label class="stack">Speed of the bot
         <input id="speed" type="range" min="1" max="5" value={s.speed} onInput={(e) => settings.set({ speed: Number(e.currentTarget.value) })} />

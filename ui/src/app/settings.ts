@@ -15,13 +15,14 @@ export type Settings = {
   /** 1 slow … 5 at once. */
   speed: number;
   art: boolean;
+  sound: boolean;
   /** Pasted deck lists. */
   own: Array<{ id: string; name: string; text: string }>;
 };
 
 const START: Settings = {
   mode: "vs-bot", decks: ["", ""], bots: ["", ""], first: "coin",
-  showBotHand: false, turnTable: true, speed: 3, art: true, own: [],
+  showBotHand: false, turnTable: true, speed: 3, art: true, sound: true, own: [],
 };
 
 export type SettingsStore = Store<Settings>;
