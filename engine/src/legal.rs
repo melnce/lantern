@@ -24,6 +24,9 @@ pub fn legal_actions(db: &CardDb, s: &State) -> Vec<Action> {
         }
         seen.push(id);
         let d = db.get(id);
+        if d.ace && s.ace_locked(db, p) {
+            continue;
+        }
         match d.kind {
             Kind::Pokemon if d.stage == 0 => {
                 if s.bench_space(db, p) > 0 {
@@ -31,11 +34,7 @@ pub fn legal_actions(db: &CardDb, s: &State) -> Vec<Action> {
                 }
             }
             Kind::Pokemon => {
-                if s.turn > 2 {
-                    for k in me.pokes().filter(|k| k.since < s.turn && d.evolves_from.as_deref() == Some(&s.pdef(db, k).name)) {
-                        v.push(Action::Evolve { card: i, to: k.uid() });
-                    }
-                }
+                v.extend(me.pokes().filter(|k| s.can_evolve(db, p, k, d)).map(|k| Action::Evolve { card: i, to: k.uid() }));
                 if d.ab == Some(Ab::ExcitedDive)
                     && s.bench_space(db, p) > 0
                     && me.pokes().any(|k| { let c = s.pdef(db, k); c.mega && c.is_type(Ty::Colorless) })
@@ -43,11 +42,14 @@ pub fn legal_actions(db: &CardDb, s: &State) -> Vec<Action> {
                     v.push(Action::HandAbility { card: i });
                 }
             }
+            Kind::Energy if !me.energy && d.tr == Some(Tr::RocketEnergy) => {
+                v.extend(me.pokes().filter(|k| s.pdef(db, k).of("Team Rocket's ")).map(|k| Action::Attach { card: i, to: k.uid() }))
+            }
             Kind::Energy if !me.energy => v.extend(me.pokes().map(|k| Action::Attach { card: i, to: k.uid() })),
             Kind::Energy => {}
             Kind::Tool => v.extend(me.pokes().filter(|k| k.tools.is_empty()).map(|k| Action::Attach { card: i, to: k.uid() })),
             Kind::Item if me.no_items != s.turn && can_play(db, s, p, i) => v.push(Action::Play { card: i }),
-            Kind::Supporter if !me.supporter && s.turn != 1 && can_play(db, s, p, i) => v.push(Action::Play { card: i }),
+            Kind::Supporter if !me.supporter && (s.turn != 1 || d.tr == Some(Tr::Proton)) && can_play(db, s, p, i) => v.push(Action::Play { card: i }),
             Kind::Stadium if !me.stadium && !s.stadium.is_some_and(|(c, _)| s.def(db, c).name == d.name) => {
                 v.push(Action::Play { card: i })
             }
@@ -60,6 +62,9 @@ pub fn legal_actions(db: &CardDb, s: &State) -> Vec<Action> {
             Some(Tr::Academy) => !me.hand.is_empty(),
             Some(Tr::PrismTower) => me.hand.len() >= 2 && !me.deck.is_empty(),
             Some(Tr::Lumiose) => !me.deck.is_empty() && s.bench_space(db, p) > 0,
+            Some(Tr::SpikemuthGym) => !me.deck.is_empty(),
+            Some(Tr::Factory) => me.rocket && !me.deck.is_empty(),
+            Some(Tr::GrandTree) => !me.deck.is_empty() && !s.old_basics(db, p).is_empty(),
             _ => false,
         };
         if ok {
@@ -71,12 +76,12 @@ pub fn legal_actions(db: &CardDb, s: &State) -> Vec<Action> {
             && !me.bench.is_empty()
             && !matches!(k.rot, Some(Rot::Asleep | Rot::Paralyzed))
             && !k.has_fx(FxKind::CantRetreat, s.turn)
-            && k.energy.len() as i32 >= s.retreat_cost(db, p, k)
+            && s.energy_n(db, k) >= s.retreat_cost(db, p, k)
         {
             v.push(Action::Retreat);
         }
-        for n in 0..s.pdef(db, k).attacks.len() {
-            if s.can_attack(db, p, k, n) {
+        for (n, (card, i)) in s.attacks(db, p, k).into_iter().enumerate() {
+            if s.can_attack(db, p, k, card, i) {
                 v.push(Action::Attack { n: n as u8 });
             }
         }
@@ -92,23 +97,40 @@ fn can_use(db: &CardDb, s: &State, p: u8, k: &Poke) -> bool {
         return false;
     }
     let deck = !me.deck.is_empty();
+    let active = me.active.as_ref().is_some_and(|a| a.uid() == k.uid());
     match ab {
         Ab::ReconDirective | Ab::MetalMaker | Ab::MetallicSignal | Ab::RunAwayDraw => deck,
-        Ab::AdrenaBrain => k.energy.iter().any(|&e| s.provides(db, e) == Ty::Darkness) && me.pokes().any(|x| x.dmg > 0),
+        Ab::AdrenaBrain => s.energy_of(db, k, bit(Ty::Darkness)) > 0 && me.pokes().any(|x| x.dmg > 0),
         Ab::FlipTheScript => deck && s.turn > 1 && me.ko_turn == s.turn - 1,
         Ab::Trade => deck && !me.hand.is_empty(),
         Ab::SubjugatingChains => me.bench.iter().any(|x| {
             let d = s.pdef(db, x);
             d.is_type(Ty::Darkness) && d.name != "Pecharunt ex"
         }),
-        Ab::RunErrand => deck && me.active.as_ref().is_some_and(|a| a.uid() == k.uid()),
+        Ab::RunErrand => deck && active,
         Ab::CursedBlast => true,
+        Ab::ChampionsCall | Ab::BondedByTheJourney => deck,
+        Ab::AttractCustomers => deck && active,
+        Ab::Teleporter => active,
+        Ab::SinisterSurge => deck && me.bench.iter().any(|x| s.pdef(db, x).is_type(Ty::Darkness)),
+        Ab::BoomBoomGroove => deck && me.active.as_ref().is_some_and(|a| s.ab(db, a) == Some(Ab::FestivalLead)),
+        Ab::GoldenFlame => {
+            s.count(db, &me.hand, |c| c.is_energy_of(Ty::Fire)) > 0 && me.bench.iter().any(|x| s.pdef(db, x).of("Ethan's "))
+        }
+        Ab::SolarTransfer => {
+            me.pokes().count() > 1 && me.pokes().any(|x| x.energy.iter().any(|&e| s.def(db, e).is_energy_of(Ty::Grass)))
+        }
         Ab::TealDance | Ab::RipeningCharge => s.count(db, &me.hand, |c| c.is_energy_of(Ty::Grass)) > 0,
         Ab::LunarCycle => {
             deck && me.pokes().any(|x| s.pdef(db, x).name == "Solrock") && s.count(db, &me.hand, |c| c.is_energy_of(Ty::Fighting)) > 0
         }
         _ => false,
     }
+}
+
+/// Cards in hand that Team Rocket's Ariana draws up to.
+pub fn ariana(db: &CardDb, s: &State, p: u8) -> usize {
+    if s.pl(p).pokes().all(|k| s.pdef(db, k).of("Team Rocket's ")) { 8 } else { 5 }
 }
 
 /// Trainer cards can't be played when they would do nothing at all.
@@ -132,7 +154,43 @@ fn can_play(db: &CardDb, s: &State, p: u8, card: Iid) -> bool {
         | Tr::Codebreaking
         | Tr::FightingGong
         | Tr::Hilda
-        | Tr::Colress => deck,
+        | Tr::Colress
+        | Tr::Proton
+        | Tr::Transceiver
+        | Tr::EthansAdventure
+        | Tr::Dawn
+        | Tr::RotoStick
+        | Tr::DuskBall
+        | Tr::TeraOrb
+        | Tr::Explorer
+        | Tr::BugCatchingSet
+        | Tr::AdventureLantern => deck,
+        Tr::Salvatore => deck,
+        Tr::ToolScrapper => me.pokes().chain(op.pokes()).any(|k| !k.tools.is_empty()),
+        Tr::AZ => !me.bench.is_empty(),
+        Tr::Archer => s.turn > 1 && me.ko_rocket == s.turn - 1,
+        Tr::Ariana => deck && me.hand.len() - 1 < ariana(db, s, p),
+        Tr::Giovanni => {
+            let r = |k: &Poke| s.pdef(db, k).of("Team Rocket's ");
+            me.active.as_ref().is_some_and(r) && me.bench.iter().any(r)
+        }
+        Tr::Iris => deck && (2..=7).contains(&me.hand.len()),
+        Tr::RedeemableTicket => !me.prizes.is_empty(),
+        Tr::RareCandy => s.old_basics(db, p).iter().any(|&u| {
+            let n = &s.pdef(db, s.poke(u).unwrap()).name;
+            me.hand.iter().any(|&i| s.def(db, i).candy_from.as_ref() == Some(n))
+        }),
+        Tr::Gladion => me.hand.len() == 1,
+        Tr::Gwynn => deck && s.count(db, &me.hand, |c| c.is_pokemon() && !c.ex) > 0,
+        Tr::Blowtorch => {
+            s.count(db, &me.hand, |c| c.is_energy_of(Ty::Fire)) > 0
+                && (s.stadium.is_some()
+                    || op.pokes().any(|k| !k.tools.is_empty() || k.energy.iter().any(|&e| !s.def(db, e).is_basic_energy())))
+        }
+        Tr::MiracleHeadset => disc(&|c| c.kind == Kind::Supporter),
+        Tr::LanasAid => disc(&|c| (c.is_pokemon() && !c.ex) || c.is_basic_energy()),
+        Tr::ScoopUpCyclone => !me.bench.is_empty(),
+        Tr::Briar => op.prizes.len() == 2,
         Tr::Janine => deck && me.pokes().any(|k| s.pdef(db, k).is_type(Ty::Darkness)),
         Tr::UltraBall => deck && me.hand.len() > 2,
         Tr::SecretBox => deck && me.hand.len() > 3,
@@ -153,7 +211,7 @@ fn can_play(db: &CardDb, s: &State, p: u8, card: Iid) -> bool {
         }
         Tr::WondrousPatch => disc(&|c| c.is_energy_of(Ty::Psychic)) && me.bench.iter().any(|k| s.pdef(db, k).is_type(Ty::Psychic)),
         Tr::Wally => me.pokes().any(|k| k.dmg > 0 && { let d = s.pdef(db, k); d.mega && d.ex }),
-        Tr::IceCream => me.active.as_ref().is_some_and(|k| k.dmg > 0 && k.energy.len() >= 3),
+        Tr::IceCream => me.active.as_ref().is_some_and(|k| k.dmg > 0 && s.energy_n(db, k) >= 3),
         Tr::Switch | Tr::Surfer => !me.bench.is_empty(),
         Tr::Eri => !op.hand.is_empty(),
         Tr::Xerosic => op.hand.len() > 3,

@@ -210,6 +210,18 @@ impl<'a> Ctx<'a> {
         Ok(self.ask(p, kind, prompt, src, o, done)?.map(|i| u[i]))
     }
 
+    /// Take Energy cards off this Pokémon until they were worth `n` Energy. The caller puts them somewhere.
+    pub fn take_energy(&mut self, p: u8, prompt: &str, src: Option<Iid>, uid: Uid, n: i32) -> R<Vec<Iid>> {
+        let (mut got, mut v) = (0, vec![]);
+        while got < n {
+            let Some((_, e)) = self.ask_energy(p, Ask::EnergyOff, prompt, src, &[uid], |_| true, false)? else { break };
+            got += self.s.units(self.db, self.s.poke(uid).unwrap(), e).n;
+            self.detach(uid, e);
+            v.push(e);
+        }
+        Ok(v)
+    }
+
     pub fn below(&mut self, n: usize) -> usize {
         if let Some(&r) = self.rolls.get(self.ri) {
             self.ri += 1;
@@ -231,7 +243,7 @@ impl<'a> Ctx<'a> {
         h
     }
 
-    fn shuffle_list(&mut self, v: &mut [Iid]) {
+    pub fn shuffle_list(&mut self, v: &mut [Iid]) {
         for i in (1..v.len()).rev() {
             let j = self.below(i + 1);
             v.swap(i, j);
@@ -485,8 +497,10 @@ impl<'a> Ctx<'a> {
 
     /// Swap the Active Pokémon with this Benched one.
     pub fn switch_to(&mut self, p: u8, uid: Uid) {
+        let turn = self.s.turn;
         let pl = self.me(p);
         let Some(i) = pl.bench.iter().position(|k| k.uid() == uid) else { return };
+        pl.bench[i].moved = turn;
         match pl.active.take() {
             Some(mut old) => {
                 old.clear();
@@ -525,13 +539,9 @@ impl<'a> Ctx<'a> {
         h
     }
 
-    fn immune(&self, k: &Poke) -> bool {
-        !k.energy.is_empty() && self.s.stadium_is(self.db, Tr::FestivalGrounds)
-    }
-
     pub fn condition(&mut self, uid: Uid, rot: Option<Rot>, poison: bool) {
         let Some(k) = self.s.poke(uid) else { return };
-        if self.immune(k) || !self.s.find(uid).is_some_and(|f| f.1) {
+        if self.s.immune(self.db, k) || !self.s.find(uid).is_some_and(|f| f.1) {
             return;
         }
         let p = self.s.owner(uid);
@@ -598,13 +608,22 @@ impl<'a> Ctx<'a> {
     /// Knock Outs, Prize cards, winning, and new Active Pokémon.
     pub fn settle(&mut self, checkup: bool) -> R {
         let next = opp(self.s.active);
-        loop {
-            if self.s.stadium_is(self.db, Tr::FestivalGrounds) {
-                for p in 0..2 {
-                    for k in self.s.players[p].pokes_mut().filter(|k| !k.energy.is_empty()) {
-                        k.poison = false;
-                        k.burn = false;
-                        k.rot = None;
+        while !self.over() {
+            for p in 0..2 {
+                let cured = self.uids_if(p, |k, _| (k.poison || k.burn || k.rot.is_some()) && self.s.immune(self.db, k));
+                for u in cured {
+                    let k = self.s.poke_mut(u).unwrap();
+                    k.poison = false;
+                    k.burn = false;
+                    k.rot = None;
+                }
+                // Team Rocket's Energy falls off every other Pokémon.
+                for u in self.uids_if(p, |k, d| !k.energy.is_empty() && !d.of("Team Rocket's ")) {
+                    for e in self.s.poke(u).unwrap().energy.clone() {
+                        if self.s.def(self.db, e).tr == Some(Tr::RocketEnergy) {
+                            self.detach(u, e);
+                            self.to_discard(e);
+                        }
                     }
                 }
             }
@@ -621,11 +640,20 @@ impl<'a> Ctx<'a> {
                     if k.ko_atk && d.of("Lillie's ") && self.s.has_attached(self.db, k, Tr::LilliesPearl) > 0 {
                         n -= 1;
                     }
+                    let legacy = k.ko_atk && !self.s.pl(p).legacy && self.s.has_attached(self.db, k, Tr::Legacy) > 0;
+                    if legacy {
+                        n = n.saturating_sub(1);
+                    }
+                    n += k.ko_briar as usize;
+                    self.me(p).legacy |= legacy;
                     prizes[opp(p) as usize] += n;
                     self.ev_poke("ko", u, n as i32);
                     if !checkup {
                         let t = self.s.turn;
                         self.me(p).ko_turn = t;
+                        if d.of("Team Rocket's ") {
+                            self.me(p).ko_rocket = t;
+                        }
                     }
                     self.discard_poke(u);
                 }
@@ -673,6 +701,7 @@ impl<'a> Ctx<'a> {
                 return Ok(());
             }
         }
+        Ok(())
     }
 
     // ---- turns --------------------------------------------------------------------
@@ -708,6 +737,7 @@ impl<'a> Ctx<'a> {
                 self.ev_text("recover", q, Some(u), if k.rot == Some(Rot::Asleep) { "asleep" } else { "paralyzed" });
             }
         }
+        effects::checkup(self);
         self.settle(true)?;
         if self.over() {
             return Ok(());
@@ -730,6 +760,9 @@ impl<'a> Ctx<'a> {
             pl.power_pro = 0;
             pl.black_belt = false;
             pl.kieran = false;
+            pl.gladion = false;
+            pl.briar = false;
+            pl.rocket = false;
             for k in pl.pokes_mut() {
                 k.ab_used = false;
                 k.fx.retain(|f| f.turn >= turn);
@@ -869,7 +902,19 @@ impl<'a> Ctx<'a> {
             Action::Retreat => self.retreat(p)?,
             Action::Attack { n } => {
                 ends = true;
+                let u = self.active_uid(p);
                 self.attack(p, n as usize)?;
+                self.settle(false)?;
+                // Festival Lead. Looked up after the first attack, which may have removed what was blocking it.
+                if !self.over() && self.s.stadium_is(self.db, Tr::FestivalGrounds) && self.active_uid(p) == u {
+                    let k = self.s.pl(p).active.as_ref().unwrap();
+                    let own = self.s.cards[k.top() as usize];
+                    let again = self.s.ab(self.db, k) == Some(Ab::FestivalLead) && self.s.can_attack(self.db, p, k, own, n);
+                    let src = Some(k.top());
+                    if again && self.yes(p, "Festival Lead: use this attack a second time?", src)? {
+                        self.attack(p, n as usize)?;
+                    }
+                }
             }
             Action::End => ends = true,
             Action::Choose { .. } | Action::Done => unreachable!("no open choice"),
@@ -885,9 +930,7 @@ impl<'a> Ctx<'a> {
         self.me(p).retreated = true;
         let k = self.s.pl(p).active.clone().unwrap();
         let cost = self.s.retreat_cost(self.db, p, &k);
-        for _ in 0..cost {
-            let (u, e) = self.ask_energy(p, Ask::EnergyOff, "Discard an Energy to retreat", Some(k.top()), &[k.uid()], |_| true, false)?.unwrap();
-            self.detach(u, e);
+        for e in self.take_energy(p, "Discard an Energy to retreat", Some(k.top()), k.uid(), cost)? {
             self.to_discard(e);
         }
         let l = self.bench_if(p, |_, _| true);
@@ -899,13 +942,14 @@ impl<'a> Ctx<'a> {
     fn attack(&mut self, p: u8, n: usize) -> R {
         let k = self.s.pl(p).active.clone().unwrap();
         let u = k.uid();
-        let name = self.s.pdef(self.db, &k).attacks[n].name.clone();
+        let (card, n) = self.s.attacks(self.db, p, &k)[n];
+        let name = self.db.get(card).attacks[n as usize].name.clone();
         self.ev_text("attack", p, Some(u), &name);
         if k.rot == Some(Rot::Confused) && !self.coin(p) {
             self.counters(u, 3);
             return Ok(());
         }
-        effects::attack(self, p, u, self.s.cards[k.top() as usize], n)?;
+        effects::attack(self, p, u, card, n as usize)?;
         for (e, u) in std::mem::take(&mut self.boomerang) {
             if self.s.poke(u).is_some() && self.s.pl(p).discard.contains(&e) {
                 self.from_discard(p, e);

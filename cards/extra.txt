@@ -7,3 +7,4 @@ Hydrapple ex SCR 14
 Duskull SFA 18
 Dusclops SFA 19
 Dusknoir SFA 20
+Briar PRE 100

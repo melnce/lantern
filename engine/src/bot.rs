@@ -70,7 +70,13 @@ fn search(db: &CardDb, s: &State, acts: &[Action], worlds: usize, rng: &mut Rng)
             live.truncate(5);
         }
     }
-    let i = live[0];
+    // Solar Transfer can be used without end, so it has to gain something.
+    let free = |i: usize| match acts[i] {
+        Action::Ability { of } => s.poke(of).is_some_and(|k| s.ab(db, k) == Some(Ab::SolarTransfer)),
+        _ => false,
+    };
+    let score = |i: usize| sum[i] / n[i] - if free(i) { 0.02 } else { 0.0 };
+    let i = live.iter().rev().copied().max_by(|&a, &b| score(a).total_cmp(&score(b))).unwrap();
     (acts[i], Some(sum[i] / n[i]))
 }
 
@@ -132,6 +138,10 @@ pub fn value(db: &CardDb, s: &State, me: u8) -> f32 {
 
 // ---- judging cards and attacks ----------------------------------------------------------
 
+fn sneaks(db: &CardDb, s: &State, p: u8) -> usize {
+    s.count(db, &s.pl(p).discard, |c| c.ab == Some(Ab::HideNSneak))
+}
+
 /// Rough damage of an attack, for planning.
 fn worth(db: &CardDb, s: &State, p: u8, k: Option<&Poke>, d: &CardDef, n: usize) -> i32 {
     let a = &d.attacks[n];
@@ -169,6 +179,28 @@ fn worth(db: &CardDb, s: &State, p: u8, k: Option<&Poke>, d: &CardDef, n: usize)
         Some(Atk::AuraJab) => 130 + 20 * s.count(db, &s.pl(p).discard, |c| c.is_energy_of(Ty::Fighting)).min(3) as i32,
         Some(Atk::PowerfulRage) => 2 * k.map_or(0, |k| k.dmg),
         Some(Atk::SyrupStorm) => 30 + 30 * s.pl(p).pokes().map(|x| x.energy.len()).sum::<usize>() as i32,
+        Some(Atk::RocketFeathers) => 60 * s.count(db, &s.pl(p).hand, |c| c.kind == Kind::Supporter && c.of("Team Rocket")) as i32,
+        Some(Atk::ResentfulRefrain) => 50 * o.hand.len() as i32,
+        Some(Atk::StormEmerald) => 50 * s.pl(p).pokes().map(|x| s.energy_of(db, x, bit(Ty::Fire) | bit(Ty::Lightning))).sum::<i32>().max(1),
+        Some(Atk::RCommand) => 20 * s.count(db, &s.pl(p).discard, |c| c.kind == Kind::Supporter && c.of("Team Rocket")) as i32,
+        Some(Atk::BuddyBlast) => 40 + 60 * s.count(db, &s.pl(p).discard, |c| c.tr == Some(Tr::EthansAdventure)) as i32,
+        Some(Atk::DarkFrost) => 120,
+        Some(Atk::PowerfulHand) => 20 * s.pl(p).hand.len() as i32,
+        Some(Atk::VengefulAnchor) => if sneaks(db, s, p) >= 4 { 170 } else { 30 },
+        Some(Atk::MatchaSpin) => if sneaks(db, s, p) >= 6 { 40 * o.pokes().count() as i32 } else { 0 },
+        Some(Atk::HungryJaws) => if k.is_some_and(|k| k.dmg > 0) { 270 } else { 120 },
+        Some(Atk::GaleThrust) => {
+            let here = k.is_some_and(|k| k.moved != s.turn && s.pl(p).active.as_ref().is_some_and(|a| a.uid() == k.uid()));
+            if here { 60 } else { 230 }
+        }
+        Some(Atk::JewelBreaker) => if o.active.as_ref().is_some_and(|f| s.pdef(db, f).tera) { 330 } else { 100 },
+        Some(Atk::DoTheWave) => 20 * s.pl(p).bench.len() as i32 * if s.stadium_is(db, Tr::FestivalGrounds) { 2 } else { 1 },
+        Some(Atk::RapidDraw) => if s.stadium_is(db, Tr::FestivalGrounds) { 130 } else { 65 },
+        Some(Atk::MirageBarrage) => 120 * o.pokes().count().min(2) as i32,
+        Some(Atk::RagingCurse) => s.pl(p).bench.iter().filter(|b| s.pdef(db, b).of("Cynthia's ")).map(|b| b.dmg).sum(),
+        Some(Atk::Psychic) => 10 + 30 * o.active.as_ref().map_or(0, |f| s.energy_n(db, f)),
+        Some(Atk::Deceit | Atk::TraverseTime | Atk::SummoningJutsu | Atk::FindAFriend | Atk::Growl | Atk::Hacking) => 40,
+        Some(Atk::Collect | Atk::Filch | Atk::FurtiveDrop) => 15,
         Some(Atk::ItchyPollen) => 45,
         Some(Atk::CallForFamily | Atk::Ascension | Atk::BouncyCharge) => 40,
         Some(Atk::DestinedFight) => 150,
@@ -178,34 +210,25 @@ fn worth(db: &CardDb, s: &State, p: u8, k: Option<&Poke>, d: &CardDef, n: usize)
 
 /// Best attack this Pokémon can pay for now (ignoring that it may be on the Bench).
 fn ready(db: &CardDb, s: &State, p: u8, k: &Poke) -> i32 {
-    let d = s.pdef(db, k);
-    (0..d.attacks.len()).filter(|&n| s.can_pay(db, k, s.attack_cost(db, p, k, n))).map(|n| worth(db, s, p, Some(k), d, n)).max().unwrap_or(0)
+    s.attacks(db, p, k)
+        .into_iter()
+        .map(|(c, n)| (db.get(c), n as usize))
+        .filter(|&(d, n)| s.shortage(db, k, &s.attack_cost(db, p, k, d, n), None) == 0)
+        .map(|(d, n)| worth(db, s, p, Some(k), d, n))
+        .max()
+        .unwrap_or(0)
 }
 
-fn missing(db: &CardDb, s: &State, k: &Poke, cost: &[Ty], extra: Option<Ty>) -> i32 {
-    let mut have = [0i32; 10];
-    k.energy.iter().map(|&e| s.provides(db, e)).chain(extra).for_each(|t| have[t as usize] += 1);
-    let total: i32 = have.iter().sum();
-    let mut typed = 0;
-    for t in cost.iter().filter(|t| **t != Ty::Colorless) {
-        have[*t as usize] -= 1;
-        if have[*t as usize] < 0 {
-            typed += 1;
-        }
-    }
-    typed.max(cost.len() as i32 - total)
-}
-
-/// How much an Energy of type `t` (None: any) helps this Pokémon or what it evolves into.
-fn helps(db: &CardDb, s: &State, p: u8, k: &Poke, t: Option<Ty>) -> f32 {
+/// How much one more Energy card (None: any) helps this Pokémon or what it evolves into.
+fn helps(db: &CardDb, s: &State, p: u8, k: &Poke, t: Option<Units>) -> f32 {
     let own = s.pdef(db, k);
     let mut best = 0f32;
     let mut look = |d: &CardDef, k: &Poke, weight: f32| {
         for n in 0..d.attacks.len() {
-            let cost = &d.attacks[n].cost;
-            let before = missing(db, s, k, cost, None);
+            let cost = s.attack_cost(db, p, k, d, n);
+            let before = s.shortage(db, k, &cost, None);
             let after = match t {
-                Some(t) => missing(db, s, k, cost, Some(t)),
+                Some(t) => s.shortage(db, k, &cost, Some(t)),
                 None => (before - 1).max(0),
             };
             if after < before {
@@ -222,12 +245,12 @@ fn helps(db: &CardDb, s: &State, p: u8, k: &Poke, t: Option<Ty>) -> f32 {
             if from == own.name && mine() {
                 look(d, k, 0.8);
             }
-            if own.stage == 0 && d.stage == 2 && db.cards.iter().any(|m| m.name == from && m.evolves_from.as_deref() == Some(&own.name)) && mine() {
+            if own.stage == 0 && d.candy_from.as_ref() == Some(&own.name) && mine() {
                 look(d, k, 0.6);
             }
         }
     }
-    if own.ab == Some(Ab::AdrenaBrain) && t == Some(Ty::Darkness) && !k.energy.iter().any(|&e| s.provides(db, e) == Ty::Darkness) {
+    if own.ab == Some(Ab::AdrenaBrain) && t.is_some_and(|u| u.mask & bit(Ty::Darkness) != 0) && s.energy_of(db, k, bit(Ty::Darkness)) == 0 {
         best = best.max(70.0);
     }
     if s.find(k.uid()).is_some_and(|f| f.1) {
@@ -258,8 +281,7 @@ fn want(db: &CardDb, s: &State, p: u8, i: Iid) -> f32 {
             if s.bench_space(db, p) == 0 { 10.0 } else { base + 14.0 - 18.0 * same as f32 + if pl.bench.is_empty() { 30.0 } else { 0.0 } }
         }
         Kind::Energy => {
-            let t = d.types[0];
-            let h = pl.pokes().map(|k| helps(db, s, p, k, Some(t))).fold(0.0, f32::max);
+            let h = pl.pokes().map(|k| helps(db, s, p, k, Some(s.units(db, k, i)))).fold(0.0, f32::max);
             let have = pl.hand.iter().any(|&j| j != i && s.is_kind(db, j, Kind::Energy));
             (20.0 + h * 0.25).min(75.0) - if have { 25.0 } else { 0.0 }
         }
@@ -276,6 +298,11 @@ fn want(db: &CardDb, s: &State, p: u8, i: Iid) -> f32 {
         Kind::Stadium => 30.0,
     };
     v - 14.0 * copies
+}
+
+/// What any Energy or attack plan makes of this Pokémon.
+fn h_any(db: &CardDb, s: &State, p: u8, k: &Poke) -> f32 {
+    (ready(db, s, p, k) as f32).max(helps(db, s, p, k, None))
 }
 
 fn left(db: &CardDb, s: &State, k: &Poke) -> i32 {
@@ -359,12 +386,21 @@ fn main_move(db: &CardDb, s: &State, a: Action) -> f32 {
             let d = s.def(db, card);
             let k = s.poke(to).unwrap();
             if d.kind == Kind::Energy {
-                let h = helps(db, s, p, k, Some(d.types[0]));
+                let h = helps(db, s, p, k, Some(s.units(db, k, card)));
+                match d.tr {
+                    // Gone at the end of the turn: only for an attack right now.
+                    Some(Tr::Ignition) if to != active.uid() || s.attack_blocked(k) || ready(db, s, p, k) > 0 => return -2.0,
+                    Some(Tr::Enriching) => return if low_deck { -2.0 } else { 62.0 + h / 12.0 },
+                    _ => {}
+                }
                 if h > 0.0 { 62.0 + (h / 12.0).min(24.0) } else { 3.0 }
             } else {
                 let on = if to == active.uid() { 6.0 } else { 0.0 };
                 match d.tr {
                     Some(Tr::LilliesPearl) => if s.pdef(db, k).of("Lillie's ") { 50.0 } else { -1.0 },
+                    Some(Tr::PowerWeight) => if s.pdef(db, k).of("Cynthia's ") { 42.0 + on + 6.0 * s.pdef(db, k).stage as f32 } else { -1.0 },
+                    Some(Tr::BraveBangle) => if s.pdef(db, k).ex { -1.0 } else { 20.0 + on + (h_any(db, s, p, k) / 5.0).min(25.0) },
+                    Some(Tr::CounterGain) => if me.prizes.len() > op.prizes.len() { 44.0 + on } else { 3.0 },
                     Some(Tr::HerosCape) => 40.0 + on + 8.0 * s.pdef(db, k).prizes() as f32 + k.energy.len() as f32 * 3.0,
                     Some(Tr::BindingMochi) => if ready(db, s, p, k) > 0 { 50.0 + on } else { 10.0 },
                     _ => 40.0 + on,
@@ -372,6 +408,14 @@ fn main_move(db: &CardDb, s: &State, a: Action) -> f32 {
             }
         }
         Action::Ability { of } => match s.ab(db, s.poke(of).unwrap()) {
+            Some(Ab::Teleporter) => if me.bench.iter().any(|k| ready(db, s, p, k) > 0) { 36.0 } else { -2.0 },
+            Some(Ab::ChampionsCall | Ab::BondedByTheJourney | Ab::BoomBoomGroove) => draws(85.0),
+            Some(Ab::SinisterSurge | Ab::GoldenFlame) => 84.0,
+            Some(Ab::SolarTransfer) => {
+                let rest = me.bench.iter().any(|k| k.energy.iter().any(|&e| s.def(db, e).is_energy_of(Ty::Grass)));
+                let grass = Units { mask: bit(Ty::Grass), n: 1 };
+                if rest && !s.attack_blocked(active) && helps(db, s, p, active, Some(grass)) > 100.0 { 50.0 } else { -12.0 }
+            }
             Some(Ab::RunAwayDraw) => if of == active.uid() && me.bench.is_empty() { -50.0 } else { draws(50.0) },
             Some(Ab::SubjugatingChains) => {
                 let dark = me.bench.iter().filter(|k| s.pdef(db, k).is_type(Ty::Darkness)).map(|k| ready(db, s, p, k)).max().unwrap_or(0);
@@ -389,6 +433,8 @@ fn main_move(db: &CardDb, s: &State, a: Action) -> f32 {
         },
         Action::HandAbility { .. } => 80.0,
         Action::Stadium => match s.stadium.and_then(|x| s.def(db, x.0).tr) {
+            Some(Tr::SpikemuthGym | Tr::GrandTree) => 83.0,
+            Some(Tr::Factory) => draws(70.0),
             Some(Tr::Lumiose) if s.attack_blocked(active) || ready(db, s, p, active) == 0 => 2.0,
             _ => -1.0,
         },
@@ -426,6 +472,34 @@ fn main_move(db: &CardDb, s: &State, a: Action) -> f32 {
                 Tr::NsPpUp | Tr::WondrousPatch | Tr::GlassTrumpet => 80.0,
                 Tr::SecretBox => if me.hand.len() > 5 { 58.0 } else { 10.0 },
                 Tr::NightStretcher => 44.0,
+                Tr::RareCandy => 91.0,
+                Tr::BugCatchingSet | Tr::DuskBall | Tr::AdventureLantern => 77.0,
+                Tr::TeraOrb => 76.0,
+                Tr::Transceiver | Tr::RotoStick => if me.supporter { 12.0 } else { 75.0 },
+                Tr::MiracleHeadset => 43.0,
+                Tr::ToolScrapper => if op.pokes().any(|k| !k.tools.is_empty()) { 40.0 } else { -2.0 },
+                Tr::Blowtorch => if op.pokes().any(|k| !k.tools.is_empty()) { 38.0 } else { -2.0 },
+                Tr::RedeemableTicket | Tr::ScoopUpCyclone => -2.0,
+                Tr::Dawn | Tr::Proton | Tr::EthansAdventure => 60.0,
+                Tr::Salvatore => 52.0,
+                Tr::Explorer => draws(54.0),
+                Tr::Gwynn => draws(57.0),
+                Tr::LanasAid => 46.0,
+                Tr::Ariana | Tr::Iris => draws(62.0 - 3.0 * me.hand.len() as f32 + if d.tr == Some(Tr::Ariana) { 9.0 } else { 0.0 }),
+                Tr::Archer => draws(60.0),
+                Tr::Giovanni => {
+                    let hit = me.bench.iter().filter(|k| s.pdef(db, k).of("Team Rocket's ")).map(|k| ready(db, s, p, k)).max().unwrap_or(0);
+                    if hit > 0 && hit >= ready(db, s, p, active) { 45.0 } else { -2.0 }
+                }
+                Tr::AZ => {
+                    let other = me.bench.iter().map(|k| ready(db, s, p, k)).max().unwrap_or(0);
+                    if other > ready(db, s, p, active) + 20 { 40.0 } else { -2.0 }
+                }
+                Tr::Gladion => if can_hit && !s.pdef(db, active).ex { 60.0 } else { -2.0 },
+                Tr::Briar => {
+                    let ko = s.pdef(db, active).tera && foe.is_some_and(|f| reach(db, s, p, f) >= left(db, s, f));
+                    if can_hit && ko { 70.0 } else { -2.0 }
+                }
                 Tr::UnfairStamp => 57.0,
                 Tr::SpecialRedCard => if op.hand.len() > 3 { 50.0 } else { -2.0 },
                 Tr::EnergySwitch | Tr::Switch => 1.0,
@@ -482,6 +556,11 @@ fn answer(db: &CardDb, s: &State, x: &Pending, a: Action) -> f32 {
                 _ => if c.source.and_then(|i| s.poke(i)).is_some_and(|k| k.energy.len() >= 3) { 500.0 } else { -500.0 },
             },
             Ask::SetupBench => 20.0,
+            Ask::Discard if src.is_some_and(|d| d.attacks.iter().any(|a| a.fx == Some(Atk::RocketFeathers))) => {
+                // Rocket Feathers: stop once it is a Knock Out.
+                let need = s.pl(opp(p)).active.as_ref().map_or(0, |f| left(db, s, f));
+                if 60 * x.answers.len() as i32 >= need { 500.0 } else { -500.0 }
+            }
             _ => 0.5,
         };
     };
@@ -489,8 +568,10 @@ fn answer(db: &CardDb, s: &State, x: &Pending, a: Action) -> f32 {
         Opt::Card { iid } => {
             let d = s.def(db, *iid);
             match c.kind {
+                Ask::Discard if src.and_then(|d| d.tr) == Some(Tr::Gwynn) => 70.0 - want(db, s, p, *iid),
                 Ask::Discard if s.owner(*iid) == p => -want(db, s, p, *iid),
-                Ask::AttachCard => s.pl(p).pokes().map(|k| helps(db, s, p, k, Some(d.types[0]))).fold(1.0, f32::max),
+                Ask::Take if src.and_then(|d| d.ab) == Some(Ab::PunkUp) => 50.0,
+                Ask::AttachCard => s.pl(p).pokes().map(|k| helps(db, s, p, k, Some(s.units(db, k, *iid)))).fold(1.0, f32::max),
                 Ask::SetupActive => {
                     let starter = matches!(d.ab, Some(Ab::RunErrand)) || d.attacks.iter().any(|a| matches!(a.fx, Some(Atk::ItchyPollen | Atk::CallForFamily | Atk::Ascension)));
                     50.0 - 8.0 * d.prizes() as f32 - 3.0 * d.retreat as f32 + if starter { 60.0 } else { 0.0 } - if d.ab == Some(Ab::LastDitchCatch) { 30.0 } else { 0.0 }
@@ -509,7 +590,11 @@ fn answer(db: &CardDb, s: &State, x: &Pending, a: Action) -> f32 {
             let d = s.pdef(db, k);
             let l = left(db, s, k);
             match c.kind {
-                Ask::AttachTo => helps(db, s, p, k, None),
+                Ask::AttachTo => {
+                    // Solar Transfer always feeds the Active Pokémon, so it comes to an end.
+                    let feed = src.and_then(|d| d.ab) == Some(Ab::SolarTransfer) && s.find(*uid).is_some_and(|f| f.1);
+                    helps(db, s, p, k, None) + if feed { 1000.0 } else { 0.0 }
+                }
                 Ask::Damage => {
                     if l <= 0 {
                         return -100.0;
@@ -537,14 +622,18 @@ fn answer(db: &CardDb, s: &State, x: &Pending, a: Action) -> f32 {
         }
         Opt::Energy { iid, uid } => {
             let Some(k) = s.poke(*uid) else { return 0.0 };
+            if c.kind == Ask::Discard {
+                return if s.owner(*iid) == p { -50.0 } else { 50.0 + 5.0 * s.find(*uid).is_some_and(|f| f.1) as u8 as f32 };
+            }
             if s.owner(*iid) != p {
                 return 10.0 * k.energy.len() as f32 + ready(db, s, opp(p), k) as f32 * 0.2;
             }
             // Own Energy: give up what the Pokémon misses least.
             let act = s.find(*uid).is_some_and(|f| f.1);
             let d = s.pdef(db, k);
-            let need = d.attacks.iter().any(|a| a.cost.contains(&s.provides(db, *iid)));
-            100.0 - 20.0 * need as u8 as f32 - 15.0 * act as u8 as f32 - 2.0 * k.energy.len() as f32
+            let need = d.attacks.iter().any(|a| a.cost.iter().any(|t| bit(*t) & s.units(db, k, *iid).mask != 0));
+            let act_cost = if src.and_then(|d| d.ab) == Some(Ab::SolarTransfer) { 1000.0 } else { 15.0 };
+            100.0 - 20.0 * need as u8 as f32 - act_cost * act as u8 as f32 - 2.0 * k.energy.len() as f32
         }
         Opt::Attack { card, n } => {
             let d = s.def(db, *card);
@@ -559,6 +648,7 @@ fn answer(db: &CardDb, s: &State, x: &Pending, a: Action) -> f32 {
         Opt::Text { .. } => match c.kind {
             Ask::YesNo => {
                 let yes = match (src.and_then(|d| d.ab), src.map(|d| d.name.as_str())) {
+                    (Some(Ab::PsychicDraw), _) => s.pl(p).deck.len() > 6,
                     (Some(Ab::SnowSink), _) => s.stadium.is_some_and(|x| x.1 != p),
                     (_, Some("Metagross" | "Slowking")) => {
                         s.pl(opp(p)).active.as_ref().is_some_and(|f| left(db, s, f) > 150) || src.is_some_and(|d| d.name == "Slowking")

@@ -86,6 +86,11 @@ pub struct CardDef {
     pub tera: bool,
     #[serde(default)]
     pub ace: bool,
+    #[serde(default)]
+    pub future: bool,
+    /// The Basic Pokémon under this Stage 2, for Rare Candy.
+    #[serde(skip)]
+    pub candy_from: Option<String>,
     /// Basic Energy.
     #[serde(default)]
     pub basic: bool,
@@ -171,6 +176,30 @@ names!(
         RipeningCharge = "Ripening Charge",
         CursedBlast = "Cursed Blast",
         CornerstoneStance = "Cornerstone Stance",
+        RulersRoar = "Ruler's Roar",
+        MemoryHelix = "Memory Helix",
+        Damp = "Damp",
+        ChampionsCall = "Champion's Call",
+        PunkUp = "Punk Up",
+        BondedByTheJourney = "Bonded by the Journey",
+        GoldenFlame = "Golden Flame",
+        RepellingVeil = "Repelling Veil",
+        CheerOnToGlory = "Cheer On to Glory",
+        WildGrowth = "Wild Growth",
+        SolarTransfer = "Solar Transfer",
+        PsychicDraw = "Psychic Draw",
+        HideNSneak = "Hide 'n' Sneak",
+        SinisterSurge = "Sinister Surge",
+        FestivalLead = "Festival Lead",
+        AceNullifier = "ACE Nullifier",
+        VictoryCheer = "Victory Cheer",
+        SphericalShield = "Spherical Shield",
+        AttractCustomers = "Attract Customers",
+        SeasonedSkill = "Seasoned Skill",
+        BoomBoomGroove = "Boom Boom Groove",
+        FreezingShroud = "Freezing Shroud",
+        Initialization = "Initialization",
+        Teleporter = "Teleporter",
     }
 );
 
@@ -236,6 +265,50 @@ names!(
         GrowingGrass = "Growing Grass Energy",
         Mist = "Mist Energy",
         Spiky = "Spiky Energy",
+        NighttimeMine = "Nighttime Mine",
+        ToolScrapper = "Tool Scrapper",
+        AZ = "AZ's Tranquility",
+        Bubbly = "Bubbly Water Energy",
+        AdventureLantern = "Adventure Lantern",
+        Pyroduct = "Legendary Pyroduct",
+        PowerWeight = "Cynthia's Power Weight",
+        EthansAdventure = "Ethan's Adventure",
+        SpikemuthGym = "Spikemuth Gym",
+        Archer = "Team Rocket's Archer",
+        Ariana = "Team Rocket's Ariana",
+        Factory = "Team Rocket's Factory",
+        Giovanni = "Team Rocket's Giovanni",
+        Proton = "Team Rocket's Proton",
+        Transceiver = "Team Rocket's Transceiver",
+        RocketEnergy = "Team Rocket's Energy",
+        Iris = "Iris's Fighting Spirit",
+        RedeemableTicket = "Redeemable Ticket",
+        ForestOfVitality = "Forest of Vitality",
+        RareCandy = "Rare Candy",
+        Gladion = "Gladion's Final Battle",
+        Gwynn = "Gwynn",
+        BattleCage = "Battle Cage",
+        Blowtorch = "Blowtorch",
+        Dawn = "Dawn",
+        RockyFighting = "Rocky Fighting Energy",
+        RotoStick = "Roto-Stick",
+        GrandTree = "Grand Tree",
+        CounterGain = "Counter Gain",
+        DuskBall = "Dusk Ball",
+        MiracleHeadset = "Miracle Headset",
+        TeraOrb = "Tera Orb",
+        Enriching = "Enriching Energy",
+        Explorer = "Explorer's Guidance",
+        Salvatore = "Salvatore",
+        NeoUpper = "Neo Upper Energy",
+        BugCatchingSet = "Bug Catching Set",
+        JammingTower = "Jamming Tower",
+        LanasAid = "Lana's Aid",
+        ScoopUpCyclone = "Scoop Up Cyclone",
+        Legacy = "Legacy Energy",
+        BraveBangle = "Brave Bangle",
+        Ignition = "Ignition Energy",
+        Briar = "Briar",
     }
 );
 
@@ -295,6 +368,63 @@ names!(
         SuperbScissors = "Superb Scissors",
         BouncyCharge = "Bouncy-Bounce Charge",
         Demolish = "Demolish",
+        TeleportationBurst = "Teleportation Burst",
+        RocketFeathers = "Rocket Feathers",
+        ResentfulRefrain = "Resentful Refrain",
+        AbsoluteSnow = "Absolute Snow",
+        Growl = "Growl",
+        SlightShift = "Slight Shift",
+        Collect = "Collect",
+        Filch = "Filch",
+        SummoningJutsu = "Summoning Jutsu",
+        StormEmerald = "Storm Emerald",
+        RockHurl = "Rock Hurl",
+        CorkscrewDive = "Corkscrew Dive",
+        DraconicBuster = "Draconic Buster",
+        Deceit = "Deceit",
+        Torment = "Torment",
+        RagingCurse = "Raging Curse",
+        ShadowBullet = "Shadow Bullet",
+        JettingBlow = "Jetting Blow",
+        Hacking = "Hacking",
+        RCommand = "R Command",
+        Ember = "Ember",
+        BuddyBlast = "Buddy Blast",
+        ShiningFeathers = "Shining Feathers",
+        DarkFrost = "Dark Frost",
+        TradingPlaces = "Trading Places",
+        RunAround = "Run Around",
+        TeleportationAttack = "Teleportation Attack",
+        TraverseTime = "Traverse Time",
+        BindDown = "Bind Down",
+        JungleDump = "Jungle Dump",
+        PowerfulHand = "Powerful Hand",
+        PushDown = "Push Down",
+        PuppetPull = "Puppet Pull",
+        VengefulAnchor = "Vengeful Anchor",
+        FurtiveDrop = "Furtive Drop",
+        MatchaSpin = "Matcha Spin",
+        RecklessCharge = "Reckless Charge",
+        GreedyFang = "Greedy Fang",
+        HungryJaws = "Hungry Jaws",
+        GaleThrust = "Gale Thrust",
+        SpikyHopper = "Spiky Hopper",
+        NebulaBeam = "Nebula Beam",
+        RapidDraw = "Rapid Draw",
+        Whirlpool = "Whirlpool",
+        JewelBreaker = "Jewel Breaker",
+        WoodHammer = "Wood Hammer",
+        SlightIntrusion = "Slight Intrusion",
+        Psychic = "Psychic",
+        MirrorAttack = "Mirror Attack",
+        EvolutionJammer = "Evolution Jammer",
+        ShinobiBlade = "Shinobi Blade",
+        MirageBarrage = "Mirage Barrage",
+        FindAFriend = "Find a Friend",
+        TumblingAttack = "Tumbling Attack",
+        DoTheWave = "Do the Wave",
+        BloodMoon = "Blood Moon",
+        VoltCyclone = "Volt Cyclone",
     }
 );
 
@@ -322,6 +452,8 @@ pub struct Deck {
 pub struct CardDb {
     pub cards: Vec<CardDef>,
     by_key: HashMap<String, CardId>,
+    /// Other printings of Pokémon the engine has.
+    printings: HashMap<String, String>,
     pub decks: Vec<Deck>,
 }
 
@@ -348,9 +480,16 @@ impl CardDb {
                 })?);
             }
         }
+        for i in 0..cards.len() {
+            if cards[i].stage == 2 {
+                let mid = cards[i].evolves_from.clone();
+                cards[i].candy_from = cards.iter().find(|c| Some(&c.name) == mid.as_ref()).and_then(|c| c.evolves_from.clone());
+            }
+        }
         let by_key = cards.iter().enumerate().map(|(i, c)| (c.key.clone(), i as CardId)).collect();
         let decks = serde_json::from_str(decks).map_err(|e| e.to_string())?;
-        Ok(CardDb { cards, by_key, decks })
+        let printings = serde_json::from_str(include_str!("../../cards/printings.json")).map_err(|e| e.to_string())?;
+        Ok(CardDb { cards, by_key, printings, decks })
     }
 
     #[inline]
@@ -379,8 +518,9 @@ impl CardDb {
                 return Err(format!("cannot read deck line: {line}"));
             }
             let name = w[1..w.len() - 2].join(" ");
+            let key = format!("{}-{}", w[w.len() - 2], w[w.len() - 1]);
             let id = self
-                .id(&format!("{}-{}", w[w.len() - 2], w[w.len() - 1]))
+                .id(self.printings.get(&key).unwrap_or(&key))
                 .or_else(|e| {
                     // Another printing of a card we have. Trainers and Energy with one name are one card.
                     self.cards

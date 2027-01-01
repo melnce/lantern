@@ -25,8 +25,8 @@ fn play(seed: u64, a: usize, b: usize, mut each: impl FnMut(&State)) -> State {
 
 #[test]
 fn a_saved_game_goes_on_exactly_the_same() {
-    for g in 0..14u64 {
-        play(g, g as usize % 7, (g as usize + 3) % 7, |s| {
+    for g in 0..21u64 {
+        play(g, g as usize % 21, (g as usize + 8) % 21, |s| {
             let t = position::load(db(), &position::save(db(), s)).unwrap();
             assert_eq!(s, &t);
             if let Some(&a) = legal_actions(db(), s).last() {
@@ -41,9 +41,9 @@ fn a_saved_game_goes_on_exactly_the_same() {
 
 #[test]
 fn a_dealt_world_looks_the_same_to_the_viewer() {
-    for g in 0..14u64 {
+    for g in 0..21u64 {
         let mut n = 0;
-        play(100 + g, g as usize % 7, (g as usize + 2) % 7, |s| {
+        play(100 + g, g as usize % 21, (g as usize + 5) % 21, |s| {
             n += 1;
             for p in 0..2u8 {
                 let w = position::determinize(s, p, n);
@@ -128,13 +128,21 @@ fn a_dealt_world_keeps_the_cards_an_open_choice_started_from() {
 /// The search bot deals many worlds from every kind of position, so it finds what the others miss.
 #[test]
 fn the_search_bot_never_gets_stuck() {
-    for g in 0..49u64 {
+    for g in 0..42u64 {
         let d = |i: u64| db().deck(&db().decks[i as usize].id).unwrap();
-        let (mut s, _) = new_game(db(), 900 + g, &d(g % 7), &d(g / 7), GameOptions::default()).unwrap();
+        let (mut s, _) = new_game(db(), 900 + g, &d(g % 21), &d((g * 5 + 3) % 21), GameOptions::default()).unwrap();
         let mut rng = Rng::new(g);
         while let Some((a, _)) = bot::choose(db(), &s, bot::Policy::Search { worlds: 1 }, &mut rng) {
             apply(db(), &mut s, a).unwrap();
         }
         assert!(s.result.is_some());
     }
+}
+
+/// A pasted list may name another printing of a card.
+#[test]
+fn other_printings_are_found() {
+    let text = "4 Tatsugiri SVP 118\n4 Budew PRE 4\n52 Grass Energy MEE 9";
+    let d = db().deck(text).unwrap();
+    assert_eq!(db().get(d[0]).key, "TWM-131");
 }
