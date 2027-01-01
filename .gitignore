@@ -4,3 +4,4 @@ ui/dist/
 ui/pkg/
 pkg/
 __pycache__/
+ui/dist-onefile/

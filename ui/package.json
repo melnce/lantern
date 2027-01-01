@@ -1,0 +1,22 @@
+{
+  "name": "lantern-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:onefile": "vite build --mode onefile",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/cabin": "^5.2.0",
+    "@fontsource/cabin-condensed": "^5.2.0",
+    "preact": "^10.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "5.7.2",
+    "vite": "6.0.3"
+  }
+}
