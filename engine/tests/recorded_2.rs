@@ -1,4 +1,4 @@
-//! Single plays from seventeen games of the Las Vegas Regional and the Latin America International
+//! Single plays from twenty-five games of the Las Vegas Regional and the Latin America International
 //! and five other events (2026), read from the broadcast: the boards and numbers are the recorded ones.
 mod common;
 use common::*;
@@ -220,4 +220,67 @@ fn switch_ends_paralysis() {
         t.go("Dragapult ex");
     }
     assert!(t.can("Phantom Dive") && t.bench(0, 0).rot.is_none());
+}
+
+#[test]
+fn mysterious_signal_through_memory_helix_takes_two_prizes() {
+    let me = json!({"active": mon(&["30C-66"], &[PSY, PSY]), "bench": [mon(&["30C-72"], &[])]});
+    let t = run(me, json!({"active": mon(&["ASC-16"], &[]), "bench": [dragapult()]}), "Mysterious Signal");
+    assert_eq!(t.s.players[0].prizes.len(), 4);
+}
+
+#[test]
+fn repelling_veil_stops_counters_but_not_trifrost() {
+    let rocket = || json!({"active": mon(&["DRI-127", "ASC-127"], &[]), "bench": [mon(&["DRI-51"], &[]), mon(&["DRI-127"], &[])]});
+    let mut t = run(json!({"active": dragapult()}), rocket(), "Phantom Dive");
+    while t.s.pending.is_some() && t.s.players[1].active.is_some() {
+        let l = t.labels()[0].clone();
+        t.go(&l);
+    }
+    let hurt_left = t.s.players[1].active.iter().chain(&t.s.players[1].bench).map(|k| k.dmg).sum::<i32>();
+    assert_eq!((t.s.players[0].prizes.len(), hurt_left), (5, 0));
+
+    let me = json!({"active": mon(&["SCR-57", "SCR-58"], &[PSY, "TWM-166"]), "deck": ["SFA-47", METAL, METAL]});
+    let mut t = run(me, rocket(), "Seek Inspiration");
+    while t.s.pending.is_some() {
+        let l = t.labels()[0].clone();
+        t.go(&l);
+    }
+    let hurt_after: Vec<i32> = t.s.players[1].active.iter().chain(&t.s.players[1].bench).map(|k| k.dmg).collect();
+    assert_eq!((hurt_after, t.s.players[0].prizes.len()), (vec![110, 110], 5));
+}
+
+#[test]
+fn initialization_switches_off_the_opponents_abilities() {
+    let foe = json!({"active": mon(&["TWM-77"], &[])});
+    let me = || json!({"active": mon(&["MEG-104"], &[]), "bench": [mon(&["SSP-76"], &[]), mon(&["TWM-25"], &[])], "hand": [GRASS]});
+    let t = T::sides(me(), foe);
+    assert!(!t.can("Mega Kangaskhan ex") && !t.can("Teal Mask Ogerpon ex") && !t.can("Retreat"), "{:?}", t.labels());
+    let t = T::sides(me(), json!({"active": dragapult()}));
+    assert!(t.can("Mega Kangaskhan ex") && t.can("Teal Mask Ogerpon ex") && t.can("Retreat"), "{:?}", t.labels());
+}
+
+#[test]
+fn a_poisoned_pokemon_sent_to_the_bench_is_cured() {
+    let foe = json!({"active": with(mon(&["JTG-97"], &[]), "conditions", json!(["Poisoned"])), "bench": [mon(&["JTG-97", "JTG-98"], &[])]});
+    let mut t = T::sides(json!({"active": dragapult(), "hand": ["MEG-114"]}), foe);
+    t.go("Play Boss");
+    while t.s.pending.is_some() {
+        t.go("N's Zoroark ex");
+    }
+    assert_eq!((t.name(t.act(1).top()), t.bench(1, 0).poison), ("N's Zoroark ex", false));
+}
+
+#[test]
+fn kaleidowaltz_loads_the_bench() {
+    let deck = vec![DARK, DARK, DARK, DARK, DARK, DARK, DARK, DARK];
+    let me = json!({"active": mon(&["ASC-172"], &["MEE-14"]), "bench": [mon(&["TWM-95"], &[])], "deck": deck});
+    let mut t = T::sides(me, json!({"active": dragapult()}));
+    t.flips("Kaleidowaltz", &["heads", "heads", "tails"]);
+    while t.s.pending.is_some() {
+        let l = t.labels();
+        let pick = l.iter().find(|x| x.starts_with("Munkidori")).unwrap_or(&l[0]).clone();
+        t.go(&pick);
+    }
+    assert_eq!((t.bench(0, 0).energy.len(), t.damage()), (4, 0));
 }
