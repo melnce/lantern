@@ -55,7 +55,10 @@ export type Pokemon = {
   maxHp: number;
   damage: number;
   types: string[];
-  energy: Array<CardRef & { provides: string }>;
+  /** `units`: what the card gives now, one entry for each Energy. A type, "Any", or several types split by "|". */
+  energy: Array<CardRef & { provides: string; units: string[] }>;
+  /** Its own attacks, then copied ones. `key` and `n` say where each is printed, `cost` is what it costs now. */
+  attacks: Array<{ key: string; n: number; name: string; cost: string[] }>;
   tools: CardRef[];
   conditions: string[];
   effects: string[];

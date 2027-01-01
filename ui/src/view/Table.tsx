@@ -3,6 +3,7 @@ import { useStore } from "../lib/store.ts";
 import { otherSeat } from "../app/match.ts";
 import { PLAY_ZONE, cardRef, monRef, readChoice, type Asked, type Touch } from "../model/actions.ts";
 import type { CardRef, LegalAction, EnergyType, Game, PlayerView, Pokemon, Ref, Seat, View } from "../engine/types.ts";
+import { movesOf } from "../model/attacks.ts";
 import { deckType } from "../model/deck.ts";
 import { CardBack, CardFace } from "./CardFace.tsx";
 import { ChoiceDialog } from "./Choice.tsx";
@@ -131,21 +132,24 @@ function Hand({ p, seat, open, far, markOf }: SideProps & { open: boolean }) {
   );
 }
 
-function Bench({ p, far, markOf, menu }: SideProps) {
+function Bench({ p, far, markOf, menu, touch, may }: SideProps) {
   const free = Math.max(0, p.benchMax - p.bench.length);
   return (
     <div class="bench" data-far={far || undefined} style={{ "--slots": Math.max(5, p.benchMax) }}>
-      {p.bench.map((m) => <Spot key={m.uid} mon={m} mark={markOf(monRef(m.uid))} menu={menu} />)}
+      {p.bench.map((m) => <Spot key={m.uid} mon={m} mark={markOf(monRef(m.uid))} menu={menu} ability={may && !!abilityOf(touch, m)} />)}
       {Array.from({ length: free }, (_, i) => <span class="slot" key={`s${i}`} data-ref={far ? undefined : PLAY_ZONE} />)}
     </div>
   );
 }
 
-function Spot({ mon, mark, menu, active = false }: { mon: Pokemon; mark: Mark; menu: Ref | null; active?: boolean }) {
+/** Whether an Ability can be used is the engine's to say: some work once a turn, some as often as you like. */
+const abilityOf = (touch: Touch, mon: Pokemon) => touch.direct.get(monRef(mon.uid))?.find((l) => l.action.a === "ability") ?? null;
+
+function Spot({ mon, mark, menu, ability, active = false }: { mon: Pokemon; mark: Mark; menu: Ref | null; ability: boolean; active?: boolean }) {
   const ref = monRef(mon.uid);
   return (
     <div class="spot" data-active={active || undefined}>
-      <Piece mon={mon} active={active} mark={mark} menu={menu === ref} />
+      <Piece mon={mon} active={active} mark={mark} menu={menu === ref} ability={ability} />
     </div>
   );
 }
@@ -157,32 +161,41 @@ function Front({ seat, view, p, far, markOf, menu, touch, may }: SideProps) {
     <div class="front" data-far={far || undefined}>
       <span class="platform" />
       <Moves mon={mon} foe={view.players[otherSeat(seat)].active} touch={touch} may={may} far={!!far} />
-      {mon ? <Spot mon={mon} mark={markOf(monRef(mon.uid))} menu={menu} active /> : <span class="slot slot--active" />}
+      {mon ? <Spot mon={mon} mark={markOf(monRef(mon.uid))} menu={menu} ability={may && !!abilityOf(touch, mon)} active /> : <span class="slot slot--active" />}
     </div>
   );
 }
 
 function Moves({ mon, foe, touch, may, far }: { mon: Pokemon | null; foe: Pokemon | null; touch: Touch; may: boolean; far: boolean }) {
-  const { engine, match } = useApp();
+  const { engine, match, screen } = useApp();
   if (!mon?.key || mon.hidden) return <div class="moves" />;
   const card = engine.card(mon.key);
   const types = mon.types.length ? mon.types : card.type ? [card.type] : [];
   const weak = foe?.weakness != null && types.some((t) => t.toLowerCase() === foe.weakness!.toLowerCase());
-  const ability = may ? (touch.direct.get(monRef(mon.uid)) ?? []).filter((l) => l.action.a === "ability") : [];
+  const ability = may ? abilityOf(touch, mon) : null;
+  const all = movesOf(mon, (key) => engine.card(key));
+  const copied = all.filter((a) => a.from);
+  // A Mew ex may copy a dozen attacks. Beside the card there is room for two, the card itself lists them all.
+  const moves = copied.length > 2 ? all.filter((a) => !a.from) : all;
   return (
     <div class="moves" data-far={far || undefined}>
       {card.abilities.map((a, i) => (
-        <MoveButton key={a.name} action={ability[i] ?? null} onAct={(l) => match.act(l)} title={a.text}>
+        <MoveButton key={a.name} action={i === 0 ? ability : null} onAct={(l) => match.act(l)} title={a.text}>
           <span class="move-tag">Ability</span><span class="move-name">{a.name}</span>
         </MoveButton>
       ))}
-      {card.attacks.map((a, n) => (
-        <MoveButton key={a.name} action={may ? touch.attacks.get(n) ?? null : null} onAct={(l) => match.act(l)} title={a.text}
+      {moves.map((a) => (
+        <MoveButton key={a.n} action={may ? touch.attacks.get(a.n) ?? null : null} onAct={(l) => match.act(l)} title={a.text}
           type={a.cost.find((t) => t !== "colorless") ?? card.type ?? "colorless"}>
           <span class="cost">{a.cost.map((t, i) => <Orb key={i} type={t} />)}</span>
           <span class="move-name">{a.name}</span>{weak && a.damage && <i class="move-weak">Weak to it</i>}<b>{a.damage}</b>
         </MoveButton>
       ))}
+      {copied.length > moves.filter((a) => a.from).length && (
+        <button type="button" class="move move--more" data-type={types[0]?.toLowerCase() ?? "colorless"} data-ready={(may && copied.some((a) => touch.attacks.has(a.n))) || undefined} onClick={() => screen.set({ menu: monRef(mon.uid) })}>
+          <span class="move-name">Copied attacks</span><b>{copied.length}</b>
+        </button>
+      )}
       {!far && (
         <MoveButton action={may ? touch.retreat : null} onAct={(l) => match.act(l)} title="Switch with a Benched Pokémon">
           <span class="cost">{mon.retreatCost ? Array.from({ length: mon.retreatCost }, (_, i) => <Orb key={i} type="colorless" />) : null}</span>

@@ -189,7 +189,7 @@ export function bindPointer(root: HTMLElement, app: App): () => void {
     else if (key === "y") match.redo();
     else if (key === "e") match.act(touch.end);
     else if (key === "p" && !match.mayAct) match.setPaused(!match.state.get().paused);
-    else if (key === "1" || key === "2") match.act(touch.attacks.get(Number(key) - 1));
+    else if (/^[1-9]$/.test(key)) match.act(touch.attacks.get(Number(key) - 1));
   }, on);
 
   return () => { end(); stop.abort(); };

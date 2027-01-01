@@ -3,6 +3,7 @@ import type { ComponentChildren } from "preact";
 import { useStore } from "../lib/store.ts";
 import type { Card, Pokemon } from "../engine/types.ts";
 import { monRef } from "../model/actions.ts";
+import { movesOf } from "../model/attacks.ts";
 import { Art } from "./CardFace.tsx";
 import { useApp } from "./context.ts";
 import { KindGlyph, Orb, TypeGlyph } from "./glyphs.tsx";
@@ -25,6 +26,7 @@ type Use = (() => void) | null;
 export function CardText({ card, mon = null, ability, attack }: { card: Card; mon?: Pokemon | null; ability?(i: number): Use; attack?(n: number): Use }) {
   const { engine } = useApp();
   const under = mon?.cards.slice(0, -1).flatMap((c) => (c.key ? [engine.card(c.key).name] : [])) ?? [];
+  const attacks = mon?.attacks.length ? movesOf(mon, (key) => engine.card(key)) : card.attacks.map((a, n) => ({ ...a, n, from: null }));
   return (
     <article class="text" data-type={card.type ?? "none"}>
       <header>
@@ -46,9 +48,10 @@ export function CardText({ card, mon = null, ability, attack }: { card: Card; mo
       {card.abilities.map((a, i) => (
         <Part key={a.name} use={ability?.(i) ?? null}><h3><i>Ability</i> {a.name}</h3><p>{a.text}</p></Part>
       ))}
-      {card.attacks.map((a, n) => (
-        <Part key={a.name} use={attack?.(n) ?? null}>
+      {attacks.map((a) => (
+        <Part key={a.n} use={attack?.(a.n) ?? null}>
           <h3><span class="cost">{a.cost.map((t, i) => <Orb key={i} type={t} />)}</span> {a.name} <b>{a.damage}</b></h3>
+          {a.from && <p class="part-from">Copied from {a.from}</p>}
           {a.text && <p>{a.text}</p>}
         </Part>
       ))}

@@ -234,7 +234,7 @@ function SettingsPanel() {
         <input id="speed" type="range" min="1" max="5" value={s.speed} onInput={(e) => settings.set({ speed: Number(e.currentTarget.value) })} />
       </label>
       <h3>Keys</h3>
-      <p>E ends the turn, 1 and 2 attack, Z takes back, Y goes forward again, P pauses the bots. Hover over a card to read it, or hold it on a touch screen.</p>
+      <p>E ends the turn, the number keys attack, Z takes back, Y goes forward again, P pauses the bots. Hover over a card to read it, or hold it on a touch screen.</p>
       {config && <p>Seed of this match: {config.seed}</p>}
     </Sheet>
   );

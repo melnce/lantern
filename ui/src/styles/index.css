@@ -64,6 +64,9 @@ textarea { width: 100%; resize: vertical; }
 .orb .glyph { width: 0.95em; height: 0.95em; }
 .orb[data-type="colorless"] { color: #37352e; background: #f1efe8; }
 .orb[data-type="lightning"] { color: #3f2c00; }
+.orb--any { background: conic-gradient(#ea6530, #f2c126, #5cab3f, #3b93dc, #a862ba, #ea6530); }
+.orb--two { grid-template-columns: 1fr 1fr; overflow: hidden; }
+.orb--two i { height: 100%; width: 100%; background: var(--t); }
 .cost { display: inline-flex; gap: 0.12em; }
 
 /* --- the battlefield --- */
@@ -192,6 +195,7 @@ textarea { width: 100%; resize: vertical; }
 .zoom .row { padding: 0.8em; justify-content: flex-end; }
 .part { display: block; width: calc(100% - 1.2em); margin: 0.6em; padding: 0.6em 0.8em; text-align: left; font-weight: 400; background: #fff3b0; box-shadow: 0 0 0 3px var(--go); }
 .part:not(:disabled):hover { background: #ffe980; }
+.part-from { color: var(--ink-2); font-size: 0.9em; }
 .part p { margin-top: 0.25em; }
 .call { position: absolute; z-index: 60; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 100%; padding: 0.25em 0; text-align: center; pointer-events: none; background: var(--ink); color: #fff; border-block: calc(0.6 * var(--u)) solid var(--go); font: 700 calc(7 * var(--u))/1.1 var(--cond); }
 .coin { position: absolute; z-index: 61; left: 40%; top: 50%; width: 5.6em; height: 5.6em; display: grid; place-items: center; border-radius: 50%; pointer-events: none; background: #ffd23c; color: var(--ink); border: 0.45em solid #c98d00; font: 700 var(--text-l)/1 var(--cond); }
@@ -202,6 +206,7 @@ textarea { width: 100%; resize: vertical; }
 .move { display: flex; align-items: center; gap: 0.6em; width: 100%; padding: 0.3em 0.7em; text-align: left; min-height: 2.2em; border-radius: 0.5em; background: var(--t-deep) !important; color: #fff; box-shadow: 0 0 0 calc(0.3 * var(--u)) var(--go), var(--shadow); }
 .move:not(:disabled):hover { translate: calc(0.5 * var(--u)) 0; }
 .move:disabled { opacity: 1; background: rgb(251 252 253 / 0.86) !important; color: #2e3b4a; box-shadow: none; }
+.move--more:not([data-ready]) { background: rgb(251 252 253 / 0.86) !important; color: #2e3b4a; box-shadow: none; }
 .move-weak { font: 700 var(--text-s)/1.5 var(--cond); background: #fff; color: #a3241b; padding: 0 0.45em; border-radius: 0.3em; }
 .move-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .move b { font: 700 var(--text-l)/1 var(--cond); }

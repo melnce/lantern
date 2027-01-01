@@ -13,10 +13,18 @@ export function deckCards(engine: Engine, id: string): Count[] {
 }
 const kind = (c: Card) => ["pokemon", "trainer", "energy"].indexOf(c.kind);
 
-/** The Pokémon a deck is about: the sturdiest of those it has most of. */
+/** The Pokémon a deck is about: the first one its name mentions, or else the sturdiest of those it has most of. */
 export function deckAce(engine: Engine, id: string): Card | null {
+  const title = engine.decks.find((d) => d.id === id)?.name.toLowerCase() ?? "";
+  const place = (c: Card) => {
+    const at = title.indexOf(c.name.toLowerCase().replace(/ ex$/, ""));
+    return at < 0 ? Infinity : at;
+  };
+  const weight = ({ card, count }: Count) => card.prizes * Math.min(count, 3);
   const mons = deckCards(engine, id).filter((c) => c.card.kind === "pokemon");
-  return mons.sort((a, b) => b.card.prizes * Math.min(b.count, 3) - a.card.prizes * Math.min(a.count, 3) || (b.card.hp ?? 0) - (a.card.hp ?? 0))[0]?.card ?? null;
+  mons.sort((a, b) => weight(b) - weight(a) || (b.card.hp ?? 0) - (a.card.hp ?? 0));
+  const named = mons.filter((c) => place(c.card) < Infinity).sort((a, b) => place(a.card) - place(b.card));
+  return (named[0] ?? mons[0])?.card ?? null;
 }
 
 export function deckType(engine: Engine, id: string): EnergyType {

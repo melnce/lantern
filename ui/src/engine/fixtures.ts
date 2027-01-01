@@ -42,7 +42,7 @@ const play = (keys: string[], maxHp: number, damage: number, energy: string[], m
   const types: Record<string, string> = { "MEE-13": "psychic", "MEE-10": "fire", "MEE-14": "fighting", "MEE-15": "darkness" };
   return {
     uid: cards[0]!.iid, key: keys.at(-1)!, cards, maxHp, damage, hp: maxHp - damage, types: [],
-    energy: energy.map((k) => ({ ...ref(k), provides: types[k]! })), tools: [], conditions: [], effects: [],
+    energy: energy.map((k) => ({ ...ref(k), provides: types[k]!, units: [types[k]!] })), attacks: [], tools: [], conditions: [], effects: [],
     retreatCost: 1, weakness: null, abilityUsed: false, abilityOff: false, hidden: false, ...more,
   };
 };
