@@ -201,6 +201,29 @@ fn worth(db: &CardDb, s: &State, p: u8, k: Option<&Poke>, d: &CardDef, n: usize)
         Some(Atk::Psychic) => 10 + 30 * o.active.as_ref().map_or(0, |f| s.energy_n(db, f)),
         Some(Atk::Deceit | Atk::TraverseTime | Atk::SummoningJutsu | Atk::FindAFriend | Atk::Growl | Atk::Hacking) => 40,
         Some(Atk::Collect | Atk::Filch | Atk::FurtiveDrop) => 15,
+        Some(Atk::Kaleidowaltz | Atk::WishGranter) => 45,
+        Some(Atk::DoubleDraw) => 30,
+        Some(Atk::OrichalcumFang) => if s.turn > 1 && s.pl(p).ko_damage + 1 == s.turn { 170 } else { 50 },
+        Some(Atk::EarForce) => 20 + 80 * o.active.as_ref().map_or(0, |f| s.energy_n(db, f)),
+        Some(Atk::ExplosionY) => 280,
+        Some(Atk::SurpriseAttack) => 15,
+        Some(Atk::NinjaSpinner) => 200,
+        Some(Atk::RumblingBees) => 110 * s.pl(p).pokes().filter(|x| s.pdef(db, x).name.starts_with("Beedrill")).count().max(1) as i32,
+        Some(Atk::RocketRush) => 30 * s.rockets(db, p),
+        Some(Atk::StrikeTheSleeper) => 2 * o.bench.iter().map(|f| f.dmg).max().unwrap_or(0),
+        Some(Atk::OilSalvo) => 120,
+        Some(Atk::ErasureBall) => 160 + 60 * s.pl(p).bench.iter().map(|x| x.energy.len()).sum::<usize>().min(2) as i32,
+        Some(Atk::RocketMirror) => s.pl(p).bench.iter().filter(|x| s.pdef(db, x).of("Team Rocket's ")).map(|x| x.dmg).max().unwrap_or(0),
+        Some(Atk::GemstoneMimicry) => match o.active.as_ref().map(|f| s.pdef(db, f)) {
+            Some(f) if f.tera => f.attacks.iter().map(|a| a.damage).max().unwrap_or(0),
+            _ => 0,
+        },
+        Some(Atk::TerminalPeriod) => if o.active.as_ref().is_some_and(|f| f.dmg == 60) { 999 } else { 0 },
+        Some(Atk::InfernoX) => 90 * s.pl(p).pokes().flat_map(|x| &x.energy).filter(|&&e| s.def(db, e).is_type(Ty::Fire)).count() as i32,
+        Some(Atk::FightingWings) => if o.active.as_ref().is_some_and(|f| s.pdef(db, f).ex) { 110 } else { 20 },
+        Some(Atk::MadBite) => 100 + 3 * o.active.as_ref().map_or(0, |f| f.dmg),
+        Some(Atk::AssaultLanding) => if s.stadium.is_some() { 70 } else { 0 },
+        Some(Atk::TwinShotels) => 50 * o.pokes().count().min(2) as i32,
         Some(Atk::ItchyPollen) => 45,
         Some(Atk::CallForFamily | Atk::Ascension | Atk::BouncyCharge) => 40,
         Some(Atk::DestinedFight) => 150,
@@ -400,6 +423,7 @@ fn main_move(db: &CardDb, s: &State, a: Action) -> f32 {
                     Some(Tr::LilliesPearl) => if s.pdef(db, k).of("Lillie's ") { 50.0 } else { -1.0 },
                     Some(Tr::PowerWeight) => if s.pdef(db, k).of("Cynthia's ") { 42.0 + on + 6.0 * s.pdef(db, k).stage as f32 } else { -1.0 },
                     Some(Tr::BraveBangle) => if s.pdef(db, k).ex { -1.0 } else { 20.0 + on + (h_any(db, s, p, k) / 5.0).min(25.0) },
+                    Some(Tr::LuckyHelmet) => 41.0 + on,
                     Some(Tr::CounterGain) => if me.prizes.len() > op.prizes.len() { 44.0 + on } else { 3.0 },
                     Some(Tr::HerosCape) => 40.0 + on + 8.0 * s.pdef(db, k).prizes() as f32 + k.energy.len() as f32 * 3.0,
                     Some(Tr::BindingMochi) => if ready(db, s, p, k) > 0 { 50.0 + on } else { 10.0 },
@@ -410,7 +434,9 @@ fn main_move(db: &CardDb, s: &State, a: Action) -> f32 {
         Action::Ability { of } => match s.ab(db, s.poke(of).unwrap()) {
             Some(Ab::Teleporter) => if me.bench.iter().any(|k| ready(db, s, p, k) > 0) { 36.0 } else { -2.0 },
             Some(Ab::ChampionsCall | Ab::BondedByTheJourney | Ab::BoomBoomGroove) => draws(85.0),
-            Some(Ab::SinisterSurge | Ab::GoldenFlame) => 84.0,
+            Some(Ab::SinisterSurge | Ab::GoldenFlame | Ab::ChargingUp | Ab::StoneArms) => 84.0,
+            Some(Ab::ExcitedTurbo | Ab::MortalShuriken) => 78.0,
+            Some(Ab::FanCall) => 92.0,
             Some(Ab::SolarTransfer) => {
                 let rest = me.bench.iter().any(|k| k.energy.iter().any(|&e| s.def(db, e).is_energy_of(Ty::Grass)));
                 let grass = Units { mask: bit(Ty::Grass), n: 1 };
@@ -434,6 +460,10 @@ fn main_move(db: &CardDb, s: &State, a: Action) -> f32 {
         Action::HandAbility { .. } => 80.0,
         Action::Stadium => match s.stadium.and_then(|x| s.def(db, x.0).tr) {
             Some(Tr::SpikemuthGym | Tr::GrandTree) => 83.0,
+            Some(Tr::SurfingBeach) => {
+                let best = me.bench.iter().filter(|k| s.pdef(db, k).is_type(Ty::Water)).map(|k| ready(db, s, p, k)).max().unwrap_or(0);
+                if best > ready(db, s, p, active) + 20 { 40.0 } else { -2.0 }
+            }
             Some(Tr::Factory) => draws(70.0),
             Some(Tr::Lumiose) if s.attack_blocked(active) || ready(db, s, p, active) == 0 => 2.0,
             _ => -1.0,
@@ -474,7 +504,16 @@ fn main_move(db: &CardDb, s: &State, a: Action) -> f32 {
                 Tr::NightStretcher => 44.0,
                 Tr::RareCandy => 91.0,
                 Tr::BugCatchingSet | Tr::DuskBall | Tr::AdventureLantern => 77.0,
-                Tr::TeraOrb => 76.0,
+                Tr::TeraOrb | Tr::MegaSignal => 76.0,
+                Tr::EnergySearch | Tr::EnergyRetrieval => 64.0,
+                Tr::Firebreather => 56.0,
+                Tr::Tarragon | Tr::Hassel => 53.0,
+                Tr::Morty => draws(40.0 + 5.0 * op.bench.len() as f32),
+                Tr::Lucian => draws(58.0 - 4.0 * (me.hand.len() as f32 - 3.0)),
+                Tr::PrimeCatcher => {
+                    let n = op.bench.iter().filter(|k| reach(db, s, p, k) >= left(db, s, k)).map(|k| s.pdef(db, k).prizes()).max().unwrap_or(0);
+                    if n > 1 && me.bench.is_empty() { 54.0 } else { -2.0 }
+                }
                 Tr::Transceiver | Tr::RotoStick => if me.supporter { 12.0 } else { 75.0 },
                 Tr::MiracleHeadset => 43.0,
                 Tr::ToolScrapper => if op.pokes().any(|k| !k.tools.is_empty()) { 40.0 } else { -2.0 },

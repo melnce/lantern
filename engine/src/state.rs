@@ -57,6 +57,8 @@ pub enum FxKind {
     Less30,
     /// This Pokémon's own attacks do 20 less damage.
     Weak20,
+    /// Puts 6 damage counters on a Pokémon that damages it with an attack.
+    Ram,
     /// Can't use the attack with this number on its card.
     CantUseNumber(u8),
 }
@@ -156,6 +158,8 @@ pub struct Player {
     pub rocket: bool,
     /// Like `ko_turn`, for Team Rocket's Pokémon.
     pub ko_rocket: u16,
+    /// Like `ko_turn`, for Knock Outs by damage from an attack.
+    pub ko_damage: u16,
     /// Can't evolve Pokémon from the hand during this turn.
     pub no_evolve: u16,
     /// Legacy Energy has worked this game.
@@ -398,6 +402,9 @@ impl State {
             hp -= 30;
         }
         hp += 100 * self.has_attached(db, k, Tr::HerosCape) as i32;
+        if self.ab(db, k) == Some(Ab::AdrenaPower) && self.energy_of(db, k, bit(Ty::Darkness)) > 0 {
+            hp += 100;
+        }
         if d.of("Cynthia's ") {
             hp += 70 * self.has_attached(db, k, Tr::PowerWeight) as i32;
         }
@@ -416,6 +423,9 @@ impl State {
     pub fn retreat_cost(&self, db: &CardDb, p: u8, k: &Poke) -> i32 {
         let d = self.pdef(db, k);
         if (d.stage == 0 && self.has_ab(db, p, Ab::Skyliner)) || (d.of("N's ") && self.stadium_is(db, Tr::NsCastle)) {
+            return 0;
+        }
+        if k.energy.is_empty() && self.ab(db, k) == Some(Ab::Agile) {
             return 0;
         }
         let mut c = d.retreat - 2 * self.has_attached(db, k, Tr::AirBalloon) as i32;
@@ -443,6 +453,7 @@ impl State {
         let (mask, n) = match d.tr {
             Some(Tr::Ignition) => (0, if stage() > 0 { 3 } else { 1 }),
             Some(Tr::NeoUpper) => if stage() == 2 { (ANY_TYPE, 2) } else { (0, 1) },
+            Some(Tr::PrismEnergy) => (if stage() == 0 { ANY_TYPE } else { 0 }, 1),
             Some(Tr::Legacy) => (ANY_TYPE, 1),
             Some(Tr::RocketEnergy) => (bit(Ty::Psychic) | bit(Ty::Darkness), 2),
             None if d.is_type(Ty::Grass) && self.has_ab(db, self.owner(k.uid()), Ab::WildGrowth) => (bit(Ty::Grass), 2),
@@ -534,9 +545,14 @@ impl State {
         let d = db.get(card);
         let own = card == self.cards[k.top() as usize];
         !self.attack_blocked(k)
+            && !(self.ab(db, k) == Some(Ab::PowerSaver) && self.rockets(db, p) < 4)
             && !d.attacks[n as usize].fx.is_some_and(|f| k.has_fx(FxKind::CantUse(f), self.turn))
             && !(own && k.has_fx(FxKind::CantUseNumber(n), self.turn))
             && self.shortage(db, k, &self.attack_cost(db, p, k, d, n as usize), None) == 0
+    }
+    /// Team Rocket's Pokémon in play.
+    pub fn rockets(&self, db: &CardDb, p: u8) -> i32 {
+        self.pl(p).pokes().filter(|k| self.pdef(db, k).of("Team Rocket's ")).count() as i32
     }
     /// `d` may be put on `k` from the hand in the normal way.
     pub fn can_evolve(&self, db: &CardDb, p: u8, k: &Poke, d: &CardDef) -> bool {

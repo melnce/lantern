@@ -404,6 +404,47 @@ pub fn play(g: &mut Ctx, p: u8, card: Iid) -> R {
                 g.to_hand(i, true);
             }
         }
+        Tr::MegaSignal => g.tutor(p, "Mega Signal: a Mega Evolution Pokémon ex", src, 1, |c| c.is_pokemon() && c.mega && c.ex)?,
+        Tr::Firebreather => g.tutor(p, "Firebreather: up to 7 Fire Energy", src, 7, |c| c.is_energy_of(Ty::Fire))?,
+        Tr::EnergySearch => g.tutor(p, "Energy Search: a Basic Energy", src, 1, |c| c.is_basic_energy())?,
+        Tr::Tarragon => discard_to_hand(g, p, "Tarragon: a Fighting Pokémon or Fighting Energy", src, 4, |c| {
+            (c.is_pokemon() && c.is_type(Ty::Fighting)) || c.is_energy_of(Ty::Fighting)
+        })?,
+        Tr::EnergyRetrieval => discard_to_hand(g, p, "Energy Retrieval: a Basic Energy", src, 2, |c| c.is_basic_energy())?,
+        Tr::Morty => {
+            discard_from_hand(g, p, src, 1)?;
+            let n = g.s.pl(o).bench.len();
+            g.draw(p, n);
+        }
+        Tr::PrimeCatcher => {
+            gust(g, p, src, |_| true)?;
+            switch_self(g, p, src)?;
+        }
+        Tr::Hassel => {
+            let d = &g.s.pl(p).deck;
+            let top = d[..d.len().min(8)].to_vec();
+            top.iter().for_each(|&i| g.show(p, i));
+            let got = g.ask_cards(p, Ask::Take, "Hassel: up to 3 cards for your hand", src, top, 3, false)?;
+            g.me(p).deck.retain(|i| !got.contains(i));
+            for i in got {
+                g.to_hand(i, false);
+            }
+            g.shuffle(p);
+        }
+        Tr::Lucian => {
+            let mut any = false;
+            for q in [p, o] {
+                let h = std::mem::take(&mut g.me(q).hand);
+                any |= !h.is_empty();
+                to_bottom(g, q, h);
+            }
+            if any {
+                for q in [p, o] {
+                    let n = if g.coin(q) { 6 } else { 3 };
+                    g.draw(q, n);
+                }
+            }
+        }
         t => unreachable!("{t:?} is not played"),
     }
     g.to_discard(card);
@@ -497,6 +538,10 @@ fn take_shown(g: &mut Ctx, p: u8, got: Vec<Iid>) {
 
 fn in_discard(g: &Ctx, p: u8, f: impl Fn(&crate::cards::CardDef) -> bool) -> Vec<Iid> {
     g.s.pl(p).discard.iter().copied().filter(|&i| f(g.s.def(g.db, i))).collect()
+}
+
+fn in_hand(g: &Ctx, p: u8, f: impl Fn(&crate::cards::CardDef) -> bool) -> Vec<Iid> {
+    g.s.pl(p).hand.iter().copied().filter(|&i| f(g.s.def(g.db, i))).collect()
 }
 
 fn discard_from_hand(g: &mut Ctx, p: u8, src: Option<Iid>, n: usize) -> R {
@@ -604,6 +649,11 @@ pub fn use_stadium(g: &mut Ctx, p: u8) -> R<bool> {
             return Ok(true);
         }
         Some(Tr::SpikemuthGym) => g.tutor(p, "Spikemuth Gym: a Marnie's Pokémon", src, 1, |c| c.is_pokemon() && c.of("Marnie's "))?,
+        Some(Tr::SurfingBeach) => {
+            let l = g.bench_if(p, |_, d| d.is_type(Ty::Water));
+            let u = g.ask_poke(p, Ask::Promote, "Surfing Beach: choose your new Active Pokémon", src, &l, false)?.unwrap();
+            g.switch_to(p, u);
+        }
         Some(Tr::Factory) => {
             g.draw(p, 2);
         }
@@ -711,6 +761,17 @@ pub fn on_bench(g: &mut Ctx, p: u8, uid: Uid) -> R {
             if g.yes(p, "Use Snow Sink to discard the Stadium?", src)? {
                 g.ev_text("ability", p, src, "Snow Sink");
                 g.leave_stadium()?;
+            }
+        }
+        Some(Ab::BattleHardened) => {
+            for n in 0..2 {
+                let l = in_hand(g, p, |c| c.is_energy_of(Ty::Fighting));
+                let Some(e) = g.ask_card(p, Ask::AttachCard, "Battle-Hardened: attach a Fighting Energy from your hand?", src, &l, true)? else { break };
+                if n == 0 {
+                    g.ev_text("ability", p, src, "Battle-Hardened");
+                }
+                g.from_hand(p, e);
+                g.attach(e, uid);
             }
         }
         Some(Ab::RulersRoar) if !g.s.pl(p).deck.is_empty() => {
@@ -878,6 +939,39 @@ pub fn ability(g: &mut Ctx, p: u8, uid: Uid) -> R {
             g.to_discard(e);
             g.draw(p, 3);
         }
+        Ab::MortalShuriken => {
+            let e = in_hand(g, p, |c| c.is_energy_of(Ty::Water))[0];
+            g.from_hand(p, e);
+            g.to_discard(e);
+            let l = g.uids(opp(p));
+            let to = g.ask_poke(p, Ask::Damage, "Mortal Shuriken: put 6 damage counters on", src, &l, false)?.unwrap();
+            place(g, p, to, 6, false);
+        }
+        Ab::ChargingUp => {
+            let l = in_discard(g, p, |c| c.is_basic_energy());
+            let e = g.ask_card(p, Ask::AttachCard, "Charging Up: a Basic Energy from your discard pile", src, &l, false)?.unwrap();
+            g.from_discard(p, e);
+            g.attach(e, uid);
+        }
+        Ab::ExcitedTurbo => {
+            g.s.poke_mut(uid).unwrap().ab_used = false;
+            let e = in_hand(g, p, |c| c.is_energy_of(Ty::Fire))[0];
+            let l = g.bench_if(p, |_, d| d.is_type(Ty::Fire));
+            let u = g.ask_poke(p, Ask::AttachTo, "Excited Turbo: attach a Fire Energy to", src, &l, false)?.unwrap();
+            g.from_hand(p, e);
+            g.attach(e, u);
+        }
+        Ab::StoneArms => {
+            let e = in_hand(g, p, |c| c.is_energy_of(Ty::Fighting))[0];
+            let l = g.uids_if(p, |_, d| d.is_type(Ty::Fighting));
+            let u = g.ask_poke(p, Ask::AttachTo, "Stone Arms: attach a Fighting Energy to", src, &l, false)?.unwrap();
+            g.from_hand(p, e);
+            g.attach(e, u);
+        }
+        Ab::FanCall => {
+            g.can_name(p, ab);
+            g.tutor(p, "Fan Call: up to 3 Colorless Pokémon with 100 HP or less", src, 3, |c| c.is_pokemon() && c.is_type(Ty::Colorless) && c.hp <= 100)?;
+        }
         Ab::ChampionsCall => g.tutor(p, "Champion's Call: a Cynthia's Pokémon", src, 1, |c| c.is_pokemon() && c.of("Cynthia's "))?,
         Ab::BondedByTheJourney => g.tutor(p, "Bonded by the Journey: Ethan's Adventure", src, 1, |c| c.tr == Some(Tr::EthansAdventure))?,
         Ab::AttractCustomers => peek(g, p, "Attract Customers: a Supporter", src, 6, false, 1, |c| c.kind == Kind::Supporter)?,
@@ -937,6 +1031,8 @@ enum Hit {
     /// Not affected by effects on the opponent's Active Pokémon.
     Pierce,
     PlainPierce,
+    /// The same, also for Benched Pokémon.
+    PlainPierceAll,
 }
 
 /// Damage from an attack by `a` to `to`. Weakness and Resistance count for the Active Pokémon only.
@@ -963,6 +1059,12 @@ fn hit(g: &mut Ctx, p: u8, a: Uid, to: Uid, base: i32, how: Hit) {
         if ad.stage > 0 && ad.is_type(Ty::Fire) {
             d += 10 * s.count_ab(db, p, Ab::VictoryCheer);
         }
+        if ad.future && ad.name != "Iron Crown ex" {
+            d += 20 * s.count_ab(db, p, Ab::CobaltCommand);
+        }
+        if s.ab(db, att) == Some(Ab::AdrenaPower) && s.energy_of(db, att, bit(Ty::Darkness)) > 0 {
+            d += 100;
+        }
         if ad.of("Cynthia's ") {
             d += 30 * s.count_ab(db, p, Ab::CheerOnToGlory);
         }
@@ -975,7 +1077,7 @@ fn hit(g: &mut Ctx, p: u8, a: Uid, to: Uid, base: i32, how: Hit) {
         if td.ex {
             d += 40 * me.black_belt as i32 + 30 * me.kieran as i32;
         }
-        if !matches!(how, Hit::Plain | Hit::PlainPierce) {
+        if !matches!(how, Hit::Plain | Hit::PlainPierce | Hit::PlainPierceAll) {
             if how != Hit::NoWeak && s.weakness(db, tp, tgt).is_some_and(|w| ad.is_type(w)) {
                 d *= 2;
             }
@@ -984,7 +1086,11 @@ fn hit(g: &mut Ctx, p: u8, a: Uid, to: Uid, base: i32, how: Hit) {
             }
         }
     }
-    let pierce = foe && active && matches!(how, Hit::Pierce | Hit::PlainPierce);
+    let pierce = foe && (how == Hit::PlainPierceAll || (active && matches!(how, Hit::Pierce | Hit::PlainPierce)));
+    if pierce && !active && td.tera {
+        g.ev_text("effect", tp, Some(to), "Damage prevented");
+        return;
+    }
     if !pierce {
         let ab = s.ab(db, tgt);
         let stopped = tgt.has_fx(FxKind::Shield, s.turn)
@@ -1001,6 +1107,14 @@ fn hit(g: &mut Ctx, p: u8, a: Uid, to: Uid, base: i32, how: Hit) {
         if tgt.has_fx(FxKind::Less30, s.turn) {
             d -= 30;
         }
+        if ab == Some(Ab::Exoskeleton) {
+            d -= 20;
+        }
+        if foe && td.stage == 0 && td.is_type(Ty::Colorless) && s.has_ab(db, tp, Ab::CurlyWall)
+            && s.pl(tp).pokes().filter(|k| s.pdef(db, k).name == "Bouffalant").count() > 1
+        {
+            d -= 60;
+        }
     }
     if d <= 0 {
         return;
@@ -1008,6 +1122,8 @@ fn hit(g: &mut Ctx, p: u8, a: Uid, to: Uid, base: i32, how: Hit) {
     let max = s.max_hp(db, tgt);
     let briar = foe && active && s.pl(p).briar && ad.tera;
     let spikes = if foe && active { s.has_attached(db, tgt, Tr::Spiky) as i32 } else { 0 };
+    let ram = tgt.has_fx(FxKind::Ram, s.turn);
+    let helmet = if foe && active { 2 * s.has_attached(db, tgt, Tr::LuckyHelmet) } else { 0 };
     let k = g.s.poke_mut(to).unwrap();
     k.dmg += d;
     if foe && k.dmg >= max {
@@ -1018,6 +1134,10 @@ fn hit(g: &mut Ctx, p: u8, a: Uid, to: Uid, base: i32, how: Hit) {
     if spikes > 0 {
         g.counters(a, 2 * spikes);
     }
+    if ram {
+        g.counters(a, 6);
+    }
+    g.draw(tp, helmet);
 }
 
 /// Effects of an opponent's attack don't reach this Pokémon.
@@ -1095,7 +1215,7 @@ pub fn attack(g: &mut Ctx, p: u8, a: Uid, card: CardId, n: usize) -> R {
             hit(g, p, a, foe, base * n, Hit::Normal);
         }
         Atk::DestructiveDrill | Atk::Shred | Atk::SuperbScissors | Atk::SpikyHopper => hit(g, p, a, foe, base, Hit::Pierce),
-        Atk::Demolish | Atk::NebulaBeam => hit(g, p, a, foe, base, Hit::PlainPierce),
+        Atk::Demolish | Atk::NebulaBeam | Atk::Swift => hit(g, p, a, foe, base, Hit::PlainPierce),
         Atk::CosmicBeam => {
             if g.s.pl(p).bench.iter().any(|k| g.s.pdef(db, k).name == "Lunatone") {
                 hit(g, p, a, foe, base, Hit::Plain);
@@ -1129,7 +1249,7 @@ pub fn attack(g: &mut Ctx, p: u8, a: Uid, card: CardId, n: usize) -> R {
             }
             snipe(g, p, a, src, 220, 1, false, |_| true)?;
         }
-        Atk::IronTackle | Atk::RecklessCharge | Atk::SlightIntrusion => {
+        Atk::IronTackle | Atk::TakeDown | Atk::RecklessCharge | Atk::SlightIntrusion => {
             hit(g, p, a, foe, base, Hit::Normal);
             recoil(g, a, 10);
         }
@@ -1213,11 +1333,11 @@ pub fn attack(g: &mut Ctx, p: u8, a: Uid, card: CardId, n: usize) -> R {
             let taken = 6 - g.s.pl(o).prizes.len().min(6) as i32;
             hit(g, p, a, foe, base * taken, Hit::Normal);
         }
-        Atk::RampagingThunder | Atk::EonBlade | Atk::PrismEdge | Atk::BloodMoon => {
+        Atk::RampagingThunder | Atk::EonBlade | Atk::PrismEdge | Atk::BloodMoon | Atk::BoundlessPower => {
             hit(g, p, a, foe, base, Hit::Normal);
             mark(g, a, FxKind::CantAttack, own_next);
         }
-        Atk::AcceleratingStab | Atk::MegaBrave => {
+        Atk::AcceleratingStab | Atk::MegaBrave | Atk::ImpactBlow => {
             hit(g, p, a, foe, base, Hit::Normal);
             mark(g, a, FxKind::CantUse(fx), own_next);
         }
@@ -1391,6 +1511,194 @@ pub fn attack(g: &mut Ctx, p: u8, a: Uid, card: CardId, n: usize) -> R {
                     let to = g.ask_poke(p, Ask::From, "Slight Shift: move it to", src, &l, false)?.unwrap();
                     move_energy(g, u, e, to);
                 }
+            }
+        }
+        Atk::WishGranter => draw_to(g, p, 7),
+        Atk::DoubleDraw => {
+            g.draw(p, 2);
+        }
+        Atk::MysteriousSignal => {
+            hit(g, p, a, foe, base, Hit::Normal);
+            let k = g.s.poke_mut(foe).unwrap();
+            k.ko_briar |= k.ko_atk;
+        }
+        Atk::OrichalcumFang => {
+            let on = g.s.pl(p).ko_damage == turn - 1;
+            hit(g, p, a, foe, base + 120 * on as i32, Hit::Normal);
+        }
+        Atk::Kaleidowaltz => {
+            let n = 2 * (0..3).filter(|_| g.coin(p)).count();
+            if n > 0 {
+                for e in g.take_from_deck(p, "Kaleidowaltz: Basic Energy to attach", src, n, |c| c.is_basic_energy())? {
+                    attach_to(g, p, src, e, |_, _| true)?;
+                }
+                g.shuffle(p);
+            }
+        }
+        Atk::EarForce => {
+            let n = g.s.energy_n(db, g.s.poke(foe).unwrap());
+            hit(g, p, a, foe, base + 80 * n, Hit::Normal);
+        }
+        Atk::ExplosionY => {
+            for e in g.take_energy(p, "Explosion Y: discard 3 Energy", src, a, 3)? {
+                g.to_discard(e);
+                if g.s.def(db, e).tr == Some(Tr::Boomerang) {
+                    g.boomerang.push((e, a));
+                }
+            }
+            snipe(g, p, a, src, 280, 1, false, |_| true)?;
+        }
+        Atk::SmashingHeadbutt => {
+            hit(g, p, a, foe, base, Hit::Normal);
+            for e in g.take_energy(p, "Smashing Headbutt: discard 2 Energy", src, a, 2)? {
+                g.to_discard(e);
+                if g.s.def(db, e).tr == Some(Tr::Boomerang) {
+                    g.boomerang.push((e, a));
+                }
+            }
+        }
+        Atk::SurpriseAttack => {
+            if g.coin(p) {
+                hit(g, p, a, foe, base, Hit::Normal);
+            }
+        }
+        Atk::NinjaSpinner => {
+            let w: Vec<Iid> = g.s.poke(a).unwrap().energy.iter().copied().filter(|&e| g.s.units(db, g.s.poke(a).unwrap(), e).mask & bit(Ty::Water) != 0).collect();
+            let back = g.ask_card(p, Ask::EnergyOff, "Ninja Spinner: put a Water Energy into your hand for 80 more damage?", src, &w, true)?;
+            if let Some(e) = back {
+                g.detach(a, e);
+                g.to_hand(e, true);
+            }
+            hit(g, p, a, foe, base + 80 * back.is_some() as i32, Hit::Normal);
+        }
+        Atk::RumblingBees => {
+            let n = g.uids_if(p, |_, d| d.name == "Beedrill" || d.name == "Beedrill ex").len() as i32;
+            hit(g, p, a, foe, base * n, Hit::Normal);
+        }
+        Atk::RocketRush => {
+            let n = g.s.rockets(db, p);
+            hit(g, p, a, foe, base * n, Hit::Normal);
+        }
+        Atk::StrikeTheSleeper => {
+            let l = g.bench_if(o, |k, _| k.dmg > 0);
+            if let Some(u) = g.ask_poke(p, Ask::Damage, "Strike the Sleeper: 20 damage for each damage counter on", src, &l, false)? {
+                let n = g.s.poke(u).unwrap().dmg / 10;
+                hit(g, p, a, u, 20 * n, Hit::Normal);
+            }
+        }
+        Atk::Nutrients => {
+            let l = g.uids_if(p, |k, _| k.dmg > 0);
+            if let Some(u) = g.ask_poke(p, Ask::Heal, "Nutrients: heal 40 damage from", src, &l, false)? {
+                g.heal(u, 40);
+            }
+        }
+        Atk::OilSalvo => {
+            let l = g.uids(o);
+            let mut n = vec![0; l.len()];
+            for left in (1..=6).rev() {
+                let t = format!("Oil Salvo: choose a Pokémon for 20 damage ({left} left)");
+                let u = g.ask_poke(p, Ask::Damage, &t, src, &l, false)?.unwrap();
+                n[l.iter().position(|&x| x == u).unwrap()] += 20;
+            }
+            for (u, d) in l.into_iter().zip(n) {
+                hit(g, p, a, u, d, Hit::Plain);
+            }
+        }
+        Atk::AromaShot => {
+            hit(g, p, a, foe, base, Hit::Normal);
+            if let Some(k) = g.s.poke_mut(a) {
+                k.poison = false;
+                k.burn = false;
+                k.rot = None;
+            }
+        }
+        Atk::ErasureBall => {
+            let mut n = 0;
+            while n < 2 {
+                let l = g.bench_if(p, |_, _| true);
+                let Some((u, e)) = g.ask_energy(p, Ask::EnergyOff, "Erasure Ball: discard an Energy for 60 more damage", src, &l, |_| true, true)? else { break };
+                g.detach(u, e);
+                g.to_discard(e);
+                n += 1;
+            }
+            hit(g, p, a, foe, base + 60 * n, Hit::Normal);
+        }
+        Atk::RocketMirror => {
+            let l = g.bench_if(p, |k, d| k.dmg > 0 && d.of("Team Rocket's "));
+            if !crate::legal::watched(db, &g.s) {
+                if let Some(u) = g.ask_poke(p, Ask::From, "Rocket Mirror: move all damage counters from", src, &l, false)? {
+                    let n = g.heal(u, 9999) / 10;
+                    place(g, p, foe, n, true);
+                }
+            }
+        }
+        Atk::GemstoneMimicry => {
+            let k = g.s.poke(foe).unwrap();
+            let (id, top) = (g.s.cards[k.top() as usize], k.top());
+            let d = db.get(id);
+            if d.tera {
+                let l = (0..d.attacks.len()).map(|n| Opt::Attack { card: top, n: n as u8 }).collect();
+                if let Some(n) = g.ask(p, Ask::Attack, "Gemstone Mimicry: use which attack?", src, l, false)? {
+                    attack(g, p, a, id, n)?;
+                }
+            }
+        }
+        Atk::TerminalPeriod => {
+            if g.s.poke(foe).unwrap().dmg == 60 && !effect_proof(g, foe) {
+                let hp = g.s.max_hp(db, g.s.poke(foe).unwrap());
+                g.s.poke_mut(foe).unwrap().dmg = hp.max(60);
+                g.ev_text("effect", p, Some(foe), "Knocked Out by Terminal Period");
+            }
+        }
+        Atk::ClawOfDarkness => {
+            hit(g, p, a, foe, base, Hit::Normal);
+            let h = g.s.pl(o).hand.clone();
+            for &i in &h {
+                g.show(p, i);
+                g.ev_card("reveal", o, i, None);
+            }
+            if let Some(i) = g.ask_card(p, Ask::Discard, "Claw of Darkness: discard a card from your opponent's hand", src, &h, false)? {
+                g.from_hand(o, i);
+                g.to_discard(i);
+            }
+        }
+        Atk::InfernoX => {
+            let mut n = 0;
+            loop {
+                let l = g.uids(p);
+                let Some((u, e)) = g.ask_energy(p, Ask::EnergyOff, "Inferno X: discard a Fire Energy for 90 damage", src, &l, |c| c.is_type(Ty::Fire), true)? else { break };
+                discard_attached(g, a, u, e);
+                n += 1;
+            }
+            hit(g, p, a, foe, base * n, Hit::Normal);
+        }
+        Atk::FightingWings => {
+            let on = g.s.pdef(db, g.s.poke(foe).unwrap()).ex;
+            hit(g, p, a, foe, base + 90 * on as i32, Hit::Normal);
+        }
+        Atk::MadBite => {
+            let n = g.s.poke(foe).unwrap().dmg / 10;
+            hit(g, p, a, foe, base + 30 * n, Hit::Normal);
+        }
+        Atk::AssaultLanding => {
+            if g.s.stadium.is_some() {
+                hit(g, p, a, foe, base, Hit::Normal);
+            }
+        }
+        Atk::ReadyToRam => {
+            hit(g, p, a, foe, base, Hit::Normal);
+            mark(g, a, FxKind::Ram, opp_next);
+        }
+        Atk::TwinShotels => {
+            let mut l = g.uids(o);
+            let mut got = vec![];
+            while got.len() < 2 && !l.is_empty() {
+                let u = g.ask_poke(p, Ask::Damage, "Twin Shotels: choose a Pokémon for 50 damage", src, &l, false)?.unwrap();
+                l.retain(|&x| x != u);
+                got.push(u);
+            }
+            for u in got {
+                hit(g, p, a, u, 50, Hit::PlainPierceAll);
             }
         }
         Atk::Collect | Atk::Filch => {

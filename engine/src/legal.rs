@@ -62,6 +62,10 @@ pub fn legal_actions(db: &CardDb, s: &State) -> Vec<Action> {
             Some(Tr::Academy) => !me.hand.is_empty(),
             Some(Tr::PrismTower) => me.hand.len() >= 2 && !me.deck.is_empty(),
             Some(Tr::Lumiose) => !me.deck.is_empty() && s.bench_space(db, p) > 0,
+            Some(Tr::SurfingBeach) => {
+                let w = |k: &Poke| s.pdef(db, k).is_type(Ty::Water);
+                me.active.as_ref().is_some_and(w) && me.bench.iter().any(w)
+            }
             Some(Tr::SpikemuthGym) => !me.deck.is_empty(),
             Some(Tr::Factory) => me.rocket && !me.deck.is_empty(),
             Some(Tr::GrandTree) => !me.deck.is_empty() && !s.old_basics(db, p).is_empty(),
@@ -100,7 +104,7 @@ fn can_use(db: &CardDb, s: &State, p: u8, k: &Poke) -> bool {
     let active = me.active.as_ref().is_some_and(|a| a.uid() == k.uid());
     match ab {
         Ab::ReconDirective | Ab::MetalMaker | Ab::MetallicSignal | Ab::RunAwayDraw => deck,
-        Ab::AdrenaBrain => s.energy_of(db, k, bit(Ty::Darkness)) > 0 && me.pokes().any(|x| x.dmg > 0),
+        Ab::AdrenaBrain => s.energy_of(db, k, bit(Ty::Darkness)) > 0 && me.pokes().any(|x| x.dmg > 0) && !watched(db, s),
         Ab::FlipTheScript => deck && s.turn > 1 && me.ko_turn == s.turn - 1,
         Ab::Trade => deck && !me.hand.is_empty(),
         Ab::SubjugatingChains => me.bench.iter().any(|x| {
@@ -109,6 +113,15 @@ fn can_use(db: &CardDb, s: &State, p: u8, k: &Poke) -> bool {
         }),
         Ab::RunErrand => deck && active,
         Ab::CursedBlast => true,
+        Ab::MortalShuriken => active && s.count(db, &me.hand, |c| c.is_energy_of(Ty::Water)) > 0,
+        Ab::ChargingUp => s.count(db, &me.discard, |c| c.is_basic_energy()) > 0,
+        Ab::ExcitedTurbo => {
+            s.count(db, &me.hand, |c| c.is_energy_of(Ty::Fire)) > 0
+                && me.pokes().any(|x| { let d = s.pdef(db, x); d.mega && d.ex && d.is_type(Ty::Fire) })
+                && me.bench.iter().any(|x| s.pdef(db, x).is_type(Ty::Fire))
+        }
+        Ab::StoneArms => s.count(db, &me.hand, |c| c.is_energy_of(Ty::Fighting)) > 0,
+        Ab::FanCall => deck && s.turn <= 2,
         Ab::ChampionsCall | Ab::BondedByTheJourney => deck,
         Ab::AttractCustomers => deck && active,
         Ab::Teleporter => active,
@@ -126,6 +139,11 @@ fn can_use(db: &CardDb, s: &State, p: u8, k: &Poke) -> bool {
         }
         _ => false,
     }
+}
+
+/// Watchful Eye: damage counters can't be moved.
+pub fn watched(db: &CardDb, s: &State) -> bool {
+    (0..2).any(|p| s.has_ab(db, p, Ab::WatchfulEye))
 }
 
 /// Cards in hand that Team Rocket's Ariana draws up to.
@@ -164,7 +182,16 @@ fn can_play(db: &CardDb, s: &State, p: u8, card: Iid) -> bool {
         | Tr::TeraOrb
         | Tr::Explorer
         | Tr::BugCatchingSet
+        | Tr::MegaSignal
+        | Tr::Firebreather
+        | Tr::EnergySearch
         | Tr::AdventureLantern => deck,
+        Tr::Tarragon => disc(&|c| (c.is_pokemon() && c.is_type(Ty::Fighting)) || c.is_energy_of(Ty::Fighting)),
+        Tr::EnergyRetrieval => disc(&|c| c.is_basic_energy()),
+        Tr::Morty => deck && me.hand.len() > 1 && !op.bench.is_empty(),
+        Tr::PrimeCatcher => !op.bench.is_empty(),
+        Tr::Hassel => deck && s.turn > 1 && me.ko_turn == s.turn - 1,
+        Tr::Lucian => me.hand.len() > 1 || !op.hand.is_empty() || deck,
         Tr::Salvatore => deck,
         Tr::ToolScrapper => me.pokes().chain(op.pokes()).any(|k| !k.tools.is_empty()),
         Tr::AZ => !me.bench.is_empty(),
