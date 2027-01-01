@@ -505,12 +505,16 @@ pub struct Deck {
     pub cards: Vec<DeckCard>,
 }
 
+#[derive(Clone)]
 pub struct CardDb {
     pub cards: Vec<CardDef>,
     by_key: HashMap<String, CardId>,
     /// Other printings of Pokémon the engine has.
     printings: HashMap<String, String>,
     pub decks: Vec<Deck>,
+    /// Habits of the bots for each card, found by tools in self-play: added to how much they
+    /// want to play it, to use its Ability, and to have it. See `examples/habits.rs`.
+    pub habits: Vec<[f32; 3]>,
 }
 
 impl CardDb {
@@ -545,7 +549,9 @@ impl CardDb {
         let by_key = cards.iter().enumerate().map(|(i, c)| (c.key.clone(), i as CardId)).collect();
         let decks = serde_json::from_str(decks).map_err(|e| e.to_string())?;
         let printings = serde_json::from_str(include_str!("../../cards/printings.json")).map_err(|e| e.to_string())?;
-        Ok(CardDb { cards, by_key, printings, decks })
+        let list: HashMap<String, [f32; 3]> = serde_json::from_str(include_str!("../../cards/bot-habits.json")).map_err(|e| e.to_string())?;
+        let habits = cards.iter().map(|c| list.get(&c.key).copied().unwrap_or_default()).collect();
+        Ok(CardDb { cards, by_key, printings, decks, habits })
     }
 
     #[inline]

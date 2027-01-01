@@ -1,7 +1,6 @@
 //! The cards added with the third group of decks.
 mod common;
 use common::*;
-use lantern_engine::state::*;
 use serde_json::{json, Value};
 
 const GRASS: &str = "MEE-9";

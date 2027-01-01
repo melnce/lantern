@@ -1,6 +1,8 @@
-//! Two untrained bots. `rules` scores moves by simple card-game sense. `search` plays
-//! each legal move in several possible worlds, lets `rules` finish that turn and the
-//! opponent's reply, and takes the move with the best average position.
+//! Three untrained bots. `rules` scores moves by simple card-game sense, with a correction per
+//! card from `cards/bot-habits.json`. `search` plays each legal move in several possible worlds,
+//! lets `rules` finish that turn and the opponent's reply, and takes the move with the best
+//! average position. `plan` does the same for whole turns: it grows a tree of its own decisions,
+//! and `rules` plays on for three more turns.
 use crate::cards::{Ab, Atk, CardDb, CardDef, Kind, Tr, Ty};
 use crate::ctx::apply_fast;
 use crate::legal::legal_actions;
@@ -14,19 +16,27 @@ pub enum Policy {
     Rules,
     /// Worlds per move in the first pass; the best moves get three times more.
     Search { worlds: usize },
+    /// Plans the whole turn with a tree of `plays` simulated continuations.
+    Plan { plays: usize, c: f32, temp: f32, turns: u16 },
 }
 
-pub const POLICIES: [(&str, &str, &str, Policy); 4] = [
+pub const POLICIES: [(&str, &str, &str, Policy); 5] = [
     ("random", "Random", "Any legal move. For testing.", Policy::Random),
     ("rules", "Quick", "Instant moves from simple rules of thumb.", Policy::Rules),
     ("search", "Normal", "Tries every move and looks one turn ahead.", Policy::Search { worlds: 6 }),
-    ("search-strong", "Strong", "Like Normal with four times more tries.", Policy::Search { worlds: 24 }),
+    ("search-strong", "Strong", "Plans its whole turn and looks three turns further.", Policy::Plan { plays: 200, c: 0.25, temp: 15.0, turns: 3 }),
+    ("expert", "Expert", "Like Strong with five times more tries.", Policy::Plan { plays: 1000, c: 0.25, temp: 15.0, turns: 3 }),
 ];
 
 /// A bot by id. "search:N" sets the number of worlds.
 pub fn policy(id: &str) -> Option<Policy> {
     if let Some(n) = id.strip_prefix("search:") {
         return n.parse().ok().filter(|n| *n > 0).map(|worlds| Policy::Search { worlds });
+    }
+    if let Some(x) = id.strip_prefix("plan:") {
+        let f: Vec<f32> = x.split(':').filter_map(|n| n.parse().ok()).collect();
+        let g = |i: usize, d: f32| f.get(i).copied().unwrap_or(d);
+        return Some(Policy::Plan { plays: g(0, 200.0) as usize, c: g(1, 0.25), temp: g(2, 15.0), turns: g(3, 3.0) as u16 });
     }
     POLICIES.iter().find(|p| p.0 == id).map(|p| p.3)
 }
@@ -40,6 +50,7 @@ pub fn choose(db: &CardDb, s: &State, policy: Policy, rng: &mut Rng) -> Option<(
     match policy {
         Policy::Random => Some((acts[rng.below(acts.len())], None)),
         Policy::Rules => Some((rules(db, s, &acts, 0, rng), None)),
+        Policy::Plan { plays, c, temp, turns } => Some(plan(db, s, &acts, plays, c, temp, turns, rng)),
         Policy::Search { worlds } => Some(search(db, s, &acts, worlds, rng)),
     }
 }
@@ -61,7 +72,9 @@ fn search(db: &CardDb, s: &State, acts: &[Action], worlds: usize, rng: &mut Rng)
             for &i in &live {
                 let mut t = w.clone();
                 apply_fast(db, &mut t, acts[i]);
-                sum[i] += playout(db, t, me, s.turn, &mut Rng::new(seed));
+                // To the end of the opponent's turn.
+                let until = if t.active == me || t.turn > s.turn { s.turn + 2 } else { s.turn + 1 };
+                sum[i] += playout(db, t, me, until, &mut Rng::new(seed));
                 n[i] += 1.0;
             }
         }
@@ -70,20 +83,154 @@ fn search(db: &CardDb, s: &State, acts: &[Action], worlds: usize, rng: &mut Rng)
             live.truncate(5);
         }
     }
-    // Solar Transfer can be used without end, so it has to gain something.
-    let free = |i: usize| match acts[i] {
-        Action::Ability { of } => s.poke(of).is_some_and(|k| s.ab(db, k) == Some(Ab::SolarTransfer)),
-        _ => false,
-    };
-    let score = |i: usize| sum[i] / n[i] - if free(i) { 0.02 } else { 0.0 };
+    let score = |i: usize| sum[i] / n[i] - if endless(db, s, acts[i]) { 0.02 } else { 0.0 };
     let i = live.iter().rev().copied().max_by(|&a, &b| score(a).total_cmp(&score(b))).unwrap();
     (acts[i], Some(sum[i] / n[i]))
 }
 
-/// Finish this turn and the opponent's with `rules`, then judge the position.
-fn playout(db: &CardDb, mut s: State, me: u8, turn: u16, rng: &mut Rng) -> f32 {
-    let until = if s.active == me || s.turn > turn { turn + 2 } else { turn + 1 };
-    for _ in 0..400 {
+// ---- plan: a tree over the decisions of this turn ------------------------------------------
+
+#[derive(Default)]
+struct Node {
+    /// What the action means, its visits, how often it was possible, its total value, and the next node.
+    kids: Vec<Kid>,
+}
+
+struct Kid {
+    key: u64,
+    n: f32,
+    seen: f32,
+    sum: f32,
+    next: usize,
+}
+
+/// The same for the same decision in two dealt worlds, where one card can have another iid.
+fn meaning(s: &State, a: Action) -> u64 {
+    let card = |i: Iid| s.cards[i as usize] as u64;
+    let k = |t: u64, x: u64, y: u64| t << 40 | x << 16 | y;
+    match a {
+        Action::Play { card: c } => k(1, card(c), 0),
+        Action::Attach { card: c, to } => k(2, card(c), to as u64),
+        Action::Evolve { card: c, to } => k(3, card(c), to as u64),
+        Action::Ability { of } => k(4, of as u64, 0),
+        Action::HandAbility { card: c } => k(5, card(c), 0),
+        Action::Stadium => k(6, 0, 0),
+        Action::Retreat => k(7, 0, 0),
+        Action::Attack { n } => k(8, n as u64, 0),
+        Action::End => k(9, 0, 0),
+        Action::Done => k(10, 0, 0),
+        Action::Setup { .. } => k(11, 0, 0),
+        Action::Choose { i } => match &s.pending.as_ref().unwrap().choice.options[i as usize] {
+            Opt::Card { iid } => k(12, card(*iid), 0),
+            Opt::Pokemon { uid } => k(13, *uid as u64, 0),
+            Opt::Energy { iid, uid } => k(14, card(*iid), *uid as u64),
+            Opt::Attack { card: c, n } => k(15, card(*c), *n as u64),
+            Opt::Text { .. } => k(16, i as u64, 0),
+        },
+    }
+}
+
+/// How promising `rules` finds each move, adding up to 1.
+fn priors(db: &CardDb, s: &State, acts: &[Action], temp: f32) -> Vec<f32> {
+    let p = s.active;
+    let v: Vec<f32> = acts
+        .iter()
+        .map(|&a| match (&s.pending, a) {
+            (Some(x), _) => answer(db, s, x, a),
+            (None, Action::Attack { n }) => {
+                let k = s.pl(p).active.as_ref().unwrap();
+                let (c, n) = s.attacks(db, p, k)[n as usize];
+                20.0 + 0.1 * worth(db, s, p, Some(k), db.get(c), n as usize).min(300) as f32
+            }
+            _ => main_move(db, s, a),
+        })
+        .collect();
+    let top = v.iter().copied().fold(f32::MIN, f32::max);
+    let e: Vec<f32> = v.iter().map(|x| ((x - top) / temp).max(-4.0).exp()).collect();
+    let sum: f32 = e.iter().sum();
+    e.iter().map(|x| x / sum).collect()
+}
+
+#[allow(clippy::too_many_arguments)]
+fn plan(db: &CardDb, s: &State, acts: &[Action], plays: usize, c: f32, temp: f32, turns: u16, rng: &mut Rng) -> (Action, Option<f32>) {
+    let me = s.to_act().unwrap();
+    if s.phase == Phase::Setup {
+        return (rules(db, s, acts, 0, rng), None);
+    }
+    let mut tree = vec![Node::default()];
+    for _ in 0..plays {
+        let mut t = determinize(s, me, rng.next_u64());
+        let (mut at, mut path) = (0, Vec::<(usize, usize)>::new());
+        // Down the tree, as long as it is this player's turn or choice.
+        for _ in 0..60 {
+            if t.phase == Phase::Over || t.turn != s.turn {
+                break;
+            }
+            let legal = legal_actions(db, &t);
+            if t.to_act() != Some(me) {
+                let a = rules(db, &t, &legal, 0, rng);
+                apply_fast(db, &mut t, a);
+                continue;
+            }
+            if legal.len() == 1 {
+                apply_fast(db, &mut t, legal[0]);
+                continue;
+            }
+            let pr = priors(db, &t, &legal, temp);
+            let mut best = (f32::MIN, 0, 0);
+            let parent = path.last().map_or(0.5, |&(n, k)| tree[n].kids[k].sum / tree[n].kids[k].n.max(1.0));
+            for (i, &a) in legal.iter().enumerate() {
+                let key = meaning(&t, a);
+                let j = tree[at].kids.iter().position(|k| k.key == key).unwrap_or_else(|| {
+                    tree[at].kids.push(Kid { key, n: 0.0, seen: 0.0, sum: 0.0, next: 0 });
+                    tree[at].kids.len() - 1
+                });
+                let k = &mut tree[at].kids[j];
+                k.seen += 1.0;
+                let q = if k.n > 0.0 { k.sum / k.n } else { parent - 0.05 };
+                let v = q + c * pr[i] * k.seen.sqrt() / (1.0 + k.n);
+                if v > best.0 {
+                    best = (v, i, j);
+                }
+            }
+            let (_, i, j) = best;
+            path.push((at, j));
+            apply_fast(db, &mut t, legal[i]);
+            let fresh = tree[at].kids[j].n == 0.0;
+            if fresh {
+                break;
+            }
+            if tree[at].kids[j].next == 0 {
+                tree.push(Node::default());
+                tree[at].kids[j].next = tree.len() - 1;
+            }
+            at = tree[at].kids[j].next;
+        }
+        let v = playout(db, t, me, if s.active == me { s.turn + 1 + turns } else { s.turn + turns }, rng);
+        for (n, k) in path {
+            let k = &mut tree[n].kids[k];
+            k.n += 1.0;
+            k.sum += v;
+        }
+    }
+    let of = |a: Action| tree[0].kids.iter().find(|k| k.key == meaning(s, a)).map_or((0.0, 0.0), |k| (k.n, k.sum / k.n.max(1.0)));
+    let most = |with_free: bool| {
+        let it = acts.iter().copied().filter(|&a| with_free || !endless(db, s, a));
+        it.max_by(|&a, &b| of(a).partial_cmp(&of(b)).unwrap())
+    };
+    let (a, b) = (most(true).unwrap(), most(false));
+    let a = b.filter(|&b| of(a).1 < of(b).1 + 0.02).unwrap_or(a);
+    (a, Some(of(a).1).filter(|_| of(a).0 > 0.0))
+}
+
+/// Solar Transfer can be used without end, so it has to gain something.
+fn endless(db: &CardDb, s: &State, a: Action) -> bool {
+    matches!(a, Action::Ability { of } if s.poke(of).is_some_and(|k| s.ab(db, k) == Some(Ab::SolarTransfer)))
+}
+
+/// Play on with `rules` until turn `until`, then judge the position.
+fn playout(db: &CardDb, mut s: State, me: u8, until: u16, rng: &mut Rng) -> f32 {
+    for _ in 0..600 {
         if s.phase == Phase::Over || s.turn >= until {
             break;
         }
@@ -94,7 +241,8 @@ fn playout(db: &CardDb, mut s: State, me: u8, turn: u16, rng: &mut Rng) -> f32 {
     value(db, &s, me)
 }
 
-/// Estimated chance to win, 0 to 1.
+/// Estimated chance to win, 0 to 1. Weights that were fitted to who won in self-play judged
+/// strangers' games better but played worse than these, so they are set by hand.
 pub fn value(db: &CardDb, s: &State, me: u8) -> f32 {
     if let Some(r) = s.result {
         return match r.winner {
@@ -284,6 +432,10 @@ fn helps(db: &CardDb, s: &State, p: u8, k: &Poke, t: Option<Units>) -> f32 {
 
 /// How much the player wants this card in hand.
 fn want(db: &CardDb, s: &State, p: u8, i: Iid) -> f32 {
+    plain_want(db, s, p, i) + db.habits[s.cards[i as usize] as usize][2]
+}
+
+fn plain_want(db: &CardDb, s: &State, p: u8, i: Iid) -> f32 {
     let d = s.def(db, i);
     let pl = s.pl(p);
     let copies = pl.hand.iter().filter(|&&j| j != i && s.cards[j as usize] == s.cards[i as usize]).count() as f32;
@@ -397,6 +549,18 @@ fn rules(db: &CardDb, s: &State, acts: &[Action], noise: usize, rng: &mut Rng) -
 
 /// Above 25: do it before attacking. Below 0: rather end the turn.
 fn main_move(db: &CardDb, s: &State, a: Action) -> f32 {
+    let h = |i: Iid, n: usize| db.habits[s.cards[i as usize] as usize][n];
+    let habit = match a {
+        Action::Play { card } | Action::Attach { card, .. } | Action::Evolve { card, .. } => h(card, 0),
+        Action::HandAbility { card } => h(card, 1),
+        Action::Ability { of } => h(s.poke(of).unwrap().top(), 1),
+        Action::Stadium => s.stadium.map_or(0.0, |x| h(x.0, 1)),
+        _ => 0.0,
+    };
+    plain_move(db, s, a) + habit
+}
+
+fn plain_move(db: &CardDb, s: &State, a: Action) -> f32 {
     let p = s.active;
     let (me, op) = (s.pl(p), s.pl(opp(p)));
     let low_deck = me.deck.len() < 8;
@@ -588,6 +752,10 @@ fn answer(db: &CardDb, s: &State, x: &Pending, a: Action) -> f32 {
             Ask::Take => 15.0,
             Ask::EnergyOff => match src.and_then(|d| d.attacks.iter().find_map(|a| a.fx)) {
                 // Bellowing Thunder: stop once it is a Knock Out.
+                Some(Atk::InfernoX) => {
+                    let need = s.pl(opp(p)).active.as_ref().map_or(0, |f| left(db, s, f));
+                    if 90 * x.answers.len() as i32 >= need { 500.0 } else { -500.0 }
+                }
                 Some(Atk::BellowingThunder) => {
                     let need = s.pl(opp(p)).active.as_ref().map_or(0, |f| left(db, s, f));
                     if need <= 0 || 70 * x.answers.len() as i32 >= need { 500.0 } else { -500.0 }
