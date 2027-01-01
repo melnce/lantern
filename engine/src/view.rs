@@ -45,6 +45,7 @@ pub fn view(db: &CardDb, s: &State, viewer: Option<u8>) -> Value {
                     }
                     FxKind::CantRetreat => format!("Can't retreat {when}"),
                     FxKind::Shield => format!("Protected from attacks {when}"),
+                    FxKind::NoBasic => format!("No damage from Basic Pokémon {when}"),
                     FxKind::Less30 => format!("Takes 30 less damage {when}"),
                 }
             })

@@ -469,6 +469,50 @@
   "ability": null
  },
  {
+  "key": "JTG-116",
+  "name": "N's Reshiram",
+  "img": "https://images.pokemontcg.io/sv9/116_hires.png",
+  "mark": "I",
+  "kind": "pokemon",
+  "stage": 0,
+  "hp": 130,
+  "types": [
+   "Dragon"
+  ],
+  "retreat": 2,
+  "evolvesFrom": null,
+  "weakness": null,
+  "resistance": null,
+  "ex": false,
+  "mega": false,
+  "tera": false,
+  "attacks": [
+   {
+    "name": "Powerful Rage",
+    "cost": [
+     "Fire",
+     "Lightning"
+    ],
+    "damage": 20,
+    "shown": "20×",
+    "text": "This attack does 20 damage for each damage counter on this Pokémon."
+   },
+   {
+    "name": "Virtuous Flame",
+    "cost": [
+     "Fire",
+     "Fire",
+     "Lightning",
+     "Colorless"
+    ],
+    "damage": 170,
+    "shown": "170",
+    "text": ""
+   }
+  ],
+  "ability": null
+ },
+ {
   "key": "JTG-121",
   "name": "Dudunsparce ex",
   "img": "https://images.pokemontcg.io/sv9/121_hires.png",
@@ -1090,6 +1134,48 @@
   "ability": null
  },
  {
+  "key": "MEG-88",
+  "name": "Yveltal",
+  "img": "https://images.pokemontcg.io/me1/88_hires.png",
+  "mark": "I",
+  "kind": "pokemon",
+  "stage": 0,
+  "hp": 110,
+  "types": [
+   "Darkness"
+  ],
+  "retreat": 0,
+  "evolvesFrom": null,
+  "weakness": "Lightning",
+  "resistance": "Fighting",
+  "ex": false,
+  "mega": false,
+  "tera": false,
+  "attacks": [
+   {
+    "name": "Clutch",
+    "cost": [
+     "Darkness"
+    ],
+    "damage": 20,
+    "shown": "20",
+    "text": "During your opponent's next turn, the Defending Pokémon can't retreat."
+   },
+   {
+    "name": "Dark Feather",
+    "cost": [
+     "Darkness",
+     "Darkness",
+     "Colorless"
+    ],
+    "damage": 110,
+    "shown": "110",
+    "text": ""
+   }
+  ],
+  "ability": null
+ },
+ {
   "key": "PBL-46",
   "name": "Drilbur",
   "img": "https://images.scrydex.com/pokemon/me5-46/large",
@@ -1333,6 +1419,15 @@
   ]
  },
  {
+  "key": "PRE-112",
+  "name": "Janine's Secret Art",
+  "img": "https://images.pokemontcg.io/sv8pt5/112_hires.png",
+  "mark": "H",
+  "kind": "supporter",
+  "ace": false,
+  "text": "Choose up to 2 of your Darkness Pokémon. For each of those Pokémon, search your deck for a Basic Darkness Energy card and attach it to that Pokémon. Then, shuffle your deck. If you attached Energy to your Active Pokémon in this way, it is now Poisoned."
+ },
+ {
   "key": "PRE-95",
   "name": "Binding Mochi",
   "img": "https://images.pokemontcg.io/sv8pt5/95_hires.png",
@@ -1340,6 +1435,68 @@
   "kind": "tool",
   "ace": false,
   "text": "Attacks used by the Poisoned Pokémon this card is attached to do 40 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
+ },
+ {
+  "key": "SCR-12",
+  "name": "Applin",
+  "img": "https://images.pokemontcg.io/sv7/12_hires.png",
+  "mark": "H",
+  "kind": "pokemon",
+  "stage": 0,
+  "hp": 40,
+  "types": [
+   "Grass"
+  ],
+  "retreat": 1,
+  "evolvesFrom": null,
+  "weakness": "Fire",
+  "resistance": null,
+  "ex": false,
+  "mega": false,
+  "tera": false,
+  "attacks": [
+   {
+    "name": "Spray Fluid",
+    "cost": [
+     "Grass"
+    ],
+    "damage": 20,
+    "shown": "20",
+    "text": ""
+   }
+  ],
+  "ability": null
+ },
+ {
+  "key": "SCR-13",
+  "name": "Dipplin",
+  "img": "https://images.pokemontcg.io/sv7/13_hires.png",
+  "mark": "H",
+  "kind": "pokemon",
+  "stage": 1,
+  "hp": 90,
+  "types": [
+   "Grass"
+  ],
+  "retreat": 3,
+  "evolvesFrom": "Applin",
+  "weakness": "Fire",
+  "resistance": null,
+  "ex": false,
+  "mega": false,
+  "tera": false,
+  "attacks": [
+   {
+    "name": "Coated Attack",
+    "cost": [
+     "Grass"
+    ],
+    "damage": 20,
+    "shown": "20",
+    "text": "During your opponent's next turn, prevent all damage done to this Pokémon by attacks from Basic Pokémon."
+   }
+  ],
+  "ability": null
  },
  {
   "key": "SCR-131",
@@ -1376,6 +1533,41 @@
   "kind": "tool",
   "ace": false,
   "text": "As long as the Pokémon this card is attached to is in the Active Spot, the Retreat Cost of both Active Pokémon is Colorless more."
+ },
+ {
+  "key": "SCR-14",
+  "name": "Hydrapple ex",
+  "img": "https://images.pokemontcg.io/sv7/14_hires.png",
+  "mark": "H",
+  "kind": "pokemon",
+  "stage": 2,
+  "hp": 330,
+  "types": [
+   "Grass"
+  ],
+  "retreat": 3,
+  "evolvesFrom": "Dipplin",
+  "weakness": "Fire",
+  "resistance": null,
+  "ex": true,
+  "mega": false,
+  "tera": false,
+  "attacks": [
+   {
+    "name": "Syrup Storm",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "shown": "30+",
+    "text": "This attack does 30 more damage for each Grass Energy attached to all of your Pokémon."
+   }
+  ],
+  "ability": {
+   "name": "Ripening Charge",
+   "text": "Once during your turn, you may attach a Basic Grass Energy card from your hand to 1 of your Pokémon. If you attached Energy to a Pokémon in this way, heal 30 damage from that Pokémon."
+  }
  },
  {
   "key": "SCR-57",
@@ -1460,6 +1652,118 @@
    }
   ],
   "ability": null
+ },
+ {
+  "key": "SFA-18",
+  "name": "Duskull",
+  "img": "https://images.pokemontcg.io/sv6pt5/18_hires.png",
+  "mark": "H",
+  "kind": "pokemon",
+  "stage": 0,
+  "hp": 60,
+  "types": [
+   "Psychic"
+  ],
+  "retreat": 1,
+  "evolvesFrom": null,
+  "weakness": "Darkness",
+  "resistance": "Fighting",
+  "ex": false,
+  "mega": false,
+  "tera": false,
+  "attacks": [
+   {
+    "name": "Come and Get You",
+    "cost": [
+     "Psychic"
+    ],
+    "damage": 0,
+    "shown": "",
+    "text": "Put up to 3 Duskull from your discard pile onto your Bench."
+   },
+   {
+    "name": "Mumble",
+    "cost": [
+     "Psychic",
+     "Psychic"
+    ],
+    "damage": 30,
+    "shown": "30",
+    "text": ""
+   }
+  ],
+  "ability": null
+ },
+ {
+  "key": "SFA-19",
+  "name": "Dusclops",
+  "img": "https://images.pokemontcg.io/sv6pt5/19_hires.png",
+  "mark": "H",
+  "kind": "pokemon",
+  "stage": 1,
+  "hp": 90,
+  "types": [
+   "Psychic"
+  ],
+  "retreat": 2,
+  "evolvesFrom": "Duskull",
+  "weakness": "Darkness",
+  "resistance": "Fighting",
+  "ex": false,
+  "mega": false,
+  "tera": false,
+  "attacks": [
+   {
+    "name": "Will-O-Wisp",
+    "cost": [
+     "Psychic",
+     "Psychic"
+    ],
+    "damage": 50,
+    "shown": "50",
+    "text": ""
+   }
+  ],
+  "ability": {
+   "name": "Cursed Blast",
+   "text": "Once during your turn, you may put 5 damage counters on 1 of your opponent's Pokémon. If you use this Ability, this Pokémon is Knocked Out."
+  }
+ },
+ {
+  "key": "SFA-20",
+  "name": "Dusknoir",
+  "img": "https://images.pokemontcg.io/sv6pt5/20_hires.png",
+  "mark": "H",
+  "kind": "pokemon",
+  "stage": 2,
+  "hp": 160,
+  "types": [
+   "Psychic"
+  ],
+  "retreat": 3,
+  "evolvesFrom": "Dusclops",
+  "weakness": "Darkness",
+  "resistance": "Fighting",
+  "ex": false,
+  "mega": false,
+  "tera": false,
+  "attacks": [
+   {
+    "name": "Shadow Bind",
+    "cost": [
+     "Psychic",
+     "Psychic",
+     "Colorless"
+    ],
+    "damage": 150,
+    "shown": "150",
+    "text": "During your opponent's next turn, the Defending Pokémon can't retreat."
+   }
+  ],
+  "ability": {
+   "name": "Cursed Blast",
+   "text": "Once during your turn, you may put 13 damage counters on 1 of your opponent's Pokémon. If you use this Ability, this Pokémon is Knocked Out."
+  }
  },
  {
   "key": "SFA-39",

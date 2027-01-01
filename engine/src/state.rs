@@ -50,6 +50,8 @@ pub enum FxKind {
     CantRetreat,
     /// Prevent all damage from and effects of attacks.
     Shield,
+    /// Prevent all damage from attacks of Basic Pokémon.
+    NoBasic,
     /// 30 less damage from attacks.
     Less30,
 }
@@ -222,6 +224,9 @@ pub struct Pending {
     pub answers: Vec<u8>,
     pub rolls: Vec<u32>,
     pub emitted: usize,
+    /// Every card a player has seen since `base`, also if it was shuffled away again.
+    #[serde(with = "hex", default)]
+    pub seen: [u128; 2],
     pub choice: Choice,
 }
 

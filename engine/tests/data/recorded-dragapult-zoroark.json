@@ -1,0 +1,1564 @@
+{
+"vod": "https://www.twitch.tv/videos/2950304358",
+"event": "Las Vegas Regional, December 2026, Swiss round 5, game 2",
+"turns": [
+{
+"turn": 1,
+"before": {
+"stadium": null,
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+},
+"bench": []
+},
+"zoroark": {
+"prizesLeft": 6,
+"active": {
+"name": "N's Zekrom",
+"hp": 130,
+"maxHp": 130,
+"energy": []
+},
+"bench": []
+}
+},
+"after": {
+"stadium": null,
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": [
+"Psychic"
+]
+},
+"bench": []
+},
+"zoroark": {
+"prizesLeft": 6,
+"active": {
+"name": "N's Zekrom",
+"hp": 130,
+"maxHp": 130,
+"energy": []
+},
+"bench": []
+}
+}
+},
+{
+"turn": 2,
+"before": {
+"stadium": null,
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": [
+"Psychic"
+]
+},
+"bench": []
+},
+"zoroark": {
+"prizesLeft": 6,
+"active": {
+"name": "N's Zekrom",
+"hp": 130,
+"maxHp": 130,
+"energy": []
+},
+"bench": []
+}
+},
+"after": {
+"stadium": null,
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": [
+"Psychic"
+]
+},
+"bench": []
+},
+"zoroark": {
+"prizesLeft": 6,
+"active": {
+"name": "N's Zekrom",
+"hp": 130,
+"maxHp": 130,
+"energy": []
+},
+"bench": []
+}
+}
+},
+{
+"turn": 3,
+"before": {
+"stadium": null,
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": [
+"Psychic"
+]
+},
+"bench": []
+},
+"zoroark": {
+"prizesLeft": 6,
+"active": {
+"name": "N's Zekrom",
+"hp": 130,
+"maxHp": 130,
+"energy": []
+},
+"bench": []
+}
+},
+"after": {
+"stadium": null,
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Budew",
+"hp": 30,
+"maxHp": 30,
+"energy": []
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic"
+]
+}
+]
+},
+"zoroark": {
+"prizesLeft": 6,
+"active": {
+"name": "N's Zekrom",
+"hp": 120,
+"maxHp": 130,
+"energy": []
+},
+"bench": []
+}
+}
+},
+{
+"turn": 4,
+"before": {
+"stadium": null,
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Budew",
+"hp": 30,
+"maxHp": 30,
+"energy": []
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic"
+]
+}
+]
+},
+"zoroark": {
+"prizesLeft": 6,
+"active": {
+"name": "N's Zekrom",
+"hp": 120,
+"maxHp": 130,
+"energy": []
+},
+"bench": []
+}
+},
+"after": {
+"stadium": "N's Castle",
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Budew",
+"hp": 10,
+"maxHp": 30,
+"energy": []
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic"
+]
+}
+]
+},
+"zoroark": {
+"prizesLeft": 6,
+"active": {
+"name": "Yveltal",
+"hp": 110,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+"bench": [
+{
+"name": "N's Zekrom",
+"hp": 120,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zorua",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+}
+}
+},
+{
+"turn": 5,
+"before": {
+"stadium": "N's Castle",
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Budew",
+"hp": 10,
+"maxHp": 30,
+"energy": []
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic"
+]
+}
+]
+},
+"zoroark": {
+"prizesLeft": 6,
+"active": {
+"name": "Yveltal",
+"hp": 110,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+"bench": [
+{
+"name": "N's Zekrom",
+"hp": 120,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zorua",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+}
+},
+"after": {
+"stadium": "Risky Ruins",
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Budew",
+"hp": 10,
+"maxHp": 30,
+"energy": []
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 6,
+"active": {
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+"bench": [
+{
+"name": "N's Zekrom",
+"hp": 120,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zorua",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+}
+}
+},
+{
+"turn": 6,
+"before": {
+"stadium": "Risky Ruins",
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Budew",
+"hp": 10,
+"maxHp": 30,
+"energy": []
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 6,
+"active": {
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+"bench": [
+{
+"name": "N's Zekrom",
+"hp": 120,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zorua",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+}
+},
+"after": {
+"stadium": "Risky Ruins",
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 5,
+"active": {
+"name": "Budew",
+"hp": 10,
+"maxHp": 30,
+"energy": []
+},
+"bench": [
+{
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "N's Zekrom",
+"hp": 120,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zorua",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 280,
+"maxHp": 280,
+"energy": []
+}
+]
+}
+}
+},
+{
+"turn": 7,
+"before": {
+"stadium": "Risky Ruins",
+"dragapult": {
+"prizesLeft": 6,
+"active": {
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 5,
+"active": {
+"name": "Budew",
+"hp": 10,
+"maxHp": 30,
+"energy": []
+},
+"bench": [
+{
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "N's Zekrom",
+"hp": 120,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zorua",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 280,
+"maxHp": 280,
+"energy": []
+}
+]
+}
+},
+"after": {
+"stadium": "Risky Ruins",
+"dragapult": {
+"prizesLeft": 5,
+"active": {
+"name": "Dragapult ex",
+"hp": 320,
+"maxHp": 320,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 5,
+"active": {
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+"bench": [
+{
+"name": "N's Zekrom",
+"hp": 60,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zorua",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 280,
+"maxHp": 280,
+"energy": []
+}
+]
+}
+}
+},
+{
+"turn": 8,
+"before": {
+"stadium": "Risky Ruins",
+"dragapult": {
+"prizesLeft": 5,
+"active": {
+"name": "Dragapult ex",
+"hp": 320,
+"maxHp": 320,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 5,
+"active": {
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+"bench": [
+{
+"name": "N's Zekrom",
+"hp": 60,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zorua",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 280,
+"maxHp": 280,
+"energy": []
+}
+]
+}
+},
+"after": {
+"stadium": "Team Rocket's Watchtower",
+"dragapult": {
+"prizesLeft": 5,
+"active": {
+"name": "Dragapult ex",
+"hp": 320,
+"maxHp": 320,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 5,
+"active": {
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+"bench": [
+{
+"name": "Fezandipiti ex",
+"hp": 210,
+"maxHp": 210,
+"energy": []
+},
+{
+"name": "N's Zekrom",
+"hp": 60,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 280,
+"maxHp": 280,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 280,
+"maxHp": 280,
+"energy": [
+"Darkness"
+],
+"tools": [
+"Binding Mochi"
+]
+}
+]
+}
+}
+},
+{
+"turn": 9,
+"before": {
+"stadium": "Team Rocket's Watchtower",
+"dragapult": {
+"prizesLeft": 5,
+"active": {
+"name": "Dragapult ex",
+"hp": 320,
+"maxHp": 320,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 5,
+"active": {
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+"bench": [
+{
+"name": "Fezandipiti ex",
+"hp": 210,
+"maxHp": 210,
+"energy": []
+},
+{
+"name": "N's Zekrom",
+"hp": 60,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 280,
+"maxHp": 280,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 280,
+"maxHp": 280,
+"energy": [
+"Darkness"
+],
+"tools": [
+"Binding Mochi"
+]
+}
+]
+}
+},
+"after": {
+"stadium": "Team Rocket's Watchtower",
+"dragapult": {
+"prizesLeft": 5,
+"active": {
+"name": "Dragapult ex",
+"hp": 320,
+"maxHp": 320,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic"
+]
+},
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 5,
+"active": {
+"name": "Fezandipiti ex",
+"hp": 10,
+"maxHp": 210,
+"energy": []
+},
+"bench": [
+{
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "N's Zekrom",
+"hp": 10,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 280,
+"maxHp": 280,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 270,
+"maxHp": 280,
+"energy": [
+"Darkness"
+],
+"tools": [
+"Binding Mochi"
+]
+}
+]
+}
+}
+},
+{
+"turn": 10,
+"before": {
+"stadium": "Team Rocket's Watchtower",
+"dragapult": {
+"prizesLeft": 5,
+"active": {
+"name": "Dragapult ex",
+"hp": 320,
+"maxHp": 320,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic"
+]
+},
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 5,
+"active": {
+"name": "Fezandipiti ex",
+"hp": 10,
+"maxHp": 210,
+"energy": []
+},
+"bench": [
+{
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "N's Zekrom",
+"hp": 10,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 280,
+"maxHp": 280,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 270,
+"maxHp": 280,
+"energy": [
+"Darkness"
+],
+"tools": [
+"Binding Mochi"
+]
+}
+]
+}
+},
+"after": {
+"stadium": "Team Rocket's Watchtower",
+"dragapult": {
+"prizesLeft": 5,
+"active": {
+"name": "Dragapult ex",
+"hp": 320,
+"maxHp": 320,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic"
+]
+},
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 5,
+"active": {
+"name": "N's Zekrom",
+"hp": 10,
+"maxHp": 130,
+"energy": []
+},
+"bench": [
+{
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "Fezandipiti ex",
+"hp": 10,
+"maxHp": 210,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 280,
+"maxHp": 280,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "N's Zoroark ex",
+"hp": 270,
+"maxHp": 280,
+"energy": [
+"Darkness",
+"Darkness"
+],
+"tools": [
+"Binding Mochi"
+]
+}
+]
+}
+}
+},
+{
+"turn": 11,
+"before": {
+"stadium": "Team Rocket's Watchtower",
+"dragapult": {
+"prizesLeft": 5,
+"active": {
+"name": "Dragapult ex",
+"hp": 320,
+"maxHp": 320,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic"
+]
+},
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 5,
+"active": {
+"name": "N's Zekrom",
+"hp": 10,
+"maxHp": 130,
+"energy": []
+},
+"bench": [
+{
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "Fezandipiti ex",
+"hp": 10,
+"maxHp": 210,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 280,
+"maxHp": 280,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "N's Zoroark ex",
+"hp": 270,
+"maxHp": 280,
+"energy": [
+"Darkness",
+"Darkness"
+],
+"tools": [
+"Binding Mochi"
+]
+}
+]
+}
+},
+"after": {
+"stadium": "Team Rocket's Watchtower",
+"dragapult": {
+"prizesLeft": 2,
+"active": {
+"name": "Dragapult ex",
+"hp": 320,
+"maxHp": 320,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 5,
+"active": {
+"name": "N's Zoroark ex",
+"hp": 70,
+"maxHp": 280,
+"energy": [
+"Darkness",
+"Darkness"
+],
+"tools": [
+"Binding Mochi"
+]
+},
+"bench": [
+{
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "N's Zoroark ex",
+"hp": 240,
+"maxHp": 280,
+"energy": [
+"Darkness"
+]
+}
+]
+}
+}
+},
+{
+"turn": 12,
+"before": {
+"stadium": "Team Rocket's Watchtower",
+"dragapult": {
+"prizesLeft": 2,
+"active": {
+"name": "Dragapult ex",
+"hp": 320,
+"maxHp": 320,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 5,
+"active": {
+"name": "N's Zoroark ex",
+"hp": 70,
+"maxHp": 280,
+"energy": [
+"Darkness",
+"Darkness"
+],
+"tools": [
+"Binding Mochi"
+]
+},
+"bench": [
+{
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "N's Zoroark ex",
+"hp": 240,
+"maxHp": 280,
+"energy": [
+"Darkness"
+]
+}
+]
+}
+},
+"after": {
+"stadium": "Team Rocket's Watchtower",
+"dragapult": {
+"prizesLeft": 2,
+"active": {
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 3,
+"active": {
+"name": "N's Zoroark ex",
+"hp": 230,
+"maxHp": 280,
+"energy": [
+"Darkness",
+"Darkness"
+],
+"tools": [
+"Binding Mochi"
+],
+"conditions": [
+"poisoned"
+]
+},
+"bench": [
+{
+"name": "Munkidori",
+"hp": 110,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "N's Zekrom",
+"hp": 130,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 100,
+"maxHp": 280,
+"energy": [],
+"tools": [
+"Binding Mochi"
+]
+},
+{
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "Pecharunt ex",
+"hp": 190,
+"maxHp": 190,
+"energy": []
+}
+]
+}
+}
+},
+{
+"turn": 13,
+"before": {
+"stadium": "Team Rocket's Watchtower",
+"dragapult": {
+"prizesLeft": 2,
+"active": {
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+},
+{
+"name": "Dreepy",
+"hp": 70,
+"maxHp": 70,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 3,
+"active": {
+"name": "N's Zoroark ex",
+"hp": 230,
+"maxHp": 280,
+"energy": [
+"Darkness",
+"Darkness"
+],
+"tools": [
+"Binding Mochi"
+],
+"conditions": [
+"poisoned"
+]
+},
+"bench": [
+{
+"name": "Munkidori",
+"hp": 110,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "N's Zekrom",
+"hp": 130,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 100,
+"maxHp": 280,
+"energy": [],
+"tools": [
+"Binding Mochi"
+]
+},
+{
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "Pecharunt ex",
+"hp": 190,
+"maxHp": 190,
+"energy": []
+}
+]
+}
+},
+"after": {
+"stadium": "Team Rocket's Watchtower",
+"dragapult": {
+"prizesLeft": 2,
+"active": {
+"name": "Dragapult ex",
+"hp": 320,
+"maxHp": 320,
+"energy": [
+"Psychic",
+"Fire"
+]
+},
+"bench": [
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": [
+"Psychic"
+]
+},
+{
+"name": "Drakloak",
+"hp": 90,
+"maxHp": 90,
+"energy": []
+}
+]
+},
+"zoroark": {
+"prizesLeft": 3,
+"active": {
+"name": "N's Zoroark ex",
+"hp": 230,
+"maxHp": 280,
+"energy": [
+"Darkness",
+"Darkness"
+],
+"tools": [
+"Binding Mochi"
+],
+"conditions": [
+"poisoned"
+]
+},
+"bench": [
+{
+"name": "Munkidori",
+"hp": 110,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "N's Zekrom",
+"hp": 130,
+"maxHp": 130,
+"energy": []
+},
+{
+"name": "N's Zoroark ex",
+"hp": 100,
+"maxHp": 280,
+"energy": [],
+"tools": [
+"Binding Mochi"
+]
+},
+{
+"name": "Yveltal",
+"hp": 100,
+"maxHp": 110,
+"energy": [
+"Darkness"
+]
+},
+{
+"name": "Pecharunt ex",
+"hp": 190,
+"maxHp": 190,
+"energy": []
+}
+]
+}
+}
+}
+]
+}

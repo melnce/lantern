@@ -519,3 +519,23 @@ fn lumiose_city_ends_the_turn() {
     t.go("Use Lumiose").go("Dwebble");
     assert_eq!((t.s.active, t.s.players[0].bench.len()), (1, 1));
 }
+
+#[test]
+fn sonic_ripper_shuffles_its_energy_and_hits_the_bench() {
+    let mut t = T::sides(
+        json!({"active": mon(&["POR-55"], &[METAL, METAL, METAL]), "deck": ["TWM-128"]}),
+        json!({"active": plain(), "bench": [mon(&["ASC-142"], &[]), plain()]}),
+    );
+    t.go("Sonic Ripper").go("Fezandipiti");
+    assert_eq!((t.prizes(0), t.act(0).energy.len(), t.s.players[0].deck.len()), (4, 0, 4));
+}
+
+#[test]
+fn cursed_blast_costs_its_own_knock_out() {
+    let mut t = T::sides(
+        json!({"active": plain(), "bench": [mon(&["SFA-18", "SFA-19", "SFA-20"], &[])]}),
+        json!({"active": mon(&["ASC-142"], &[]), "bench": [with(mon(&["POR-62"], &[]), "damage", json!(40))]}),
+    );
+    t.go("Dusknoir: Cursed Blast").go("Meowth");
+    assert_eq!((t.prizes(0), t.prizes(1), t.s.active), (4, 5, 0));
+}

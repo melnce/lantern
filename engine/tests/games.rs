@@ -100,3 +100,41 @@ fn deck_lists_can_be_pasted() {
     assert!(db().deck("4 Dreepy TWM 128").unwrap_err().contains("60 cards"));
     assert!(db().deck("1 Pikachu XYZ 1").unwrap_err().contains("Pikachu"));
 }
+
+#[test]
+fn a_dealt_world_keeps_the_cards_an_open_choice_started_from() {
+    use serde_json::json;
+    let deck: Vec<&str> = ["TWM-128", "MEG-119", "MEE-16", "TWM-130"].repeat(5);
+    let mut t = T::sides(
+        json!({"active": mon(&["TEF-128", "TEF-129"], &[]), "bench": [mon(&["TWM-95"], &[]), mon(&["DRI-10"], &[])], "deck": deck}),
+        json!({"active": mon(&["PBL-46"], &[])}),
+    );
+    t.go("Dudunsparce (Active): Run Away Draw");
+    let mut u = T::sides(
+        json!({"active": mon(&["PBL-46"], &[]), "hand": ["TEF-145"], "deck": deck}),
+        json!({"active": mon(&["PBL-46"], &[])}),
+    );
+    u.go("Play Ciphermaniac").go("Dreepy").go("Dragapult");
+    assert_eq!(u.s.pending.as_ref().unwrap().choice.kind, Ask::Order);
+    for (t, seed) in [&t, &u].into_iter().flat_map(|t| (0..200).map(move |n| (t, n))) {
+        for a in legal_actions(db(), &t.s) {
+            let mut w = position::determinize(&t.s, 0, seed);
+            apply(db(), &mut w, a).unwrap();
+            assert!(w.pending.is_none());
+        }
+    }
+}
+
+/// The search bot deals many worlds from every kind of position, so it finds what the others miss.
+#[test]
+fn the_search_bot_never_gets_stuck() {
+    for g in 0..49u64 {
+        let d = |i: u64| db().deck(&db().decks[i as usize].id).unwrap();
+        let (mut s, _) = new_game(db(), 900 + g, &d(g % 7), &d(g / 7), GameOptions::default()).unwrap();
+        let mut rng = Rng::new(g);
+        while let Some((a, _)) = bot::choose(db(), &s, bot::Policy::Search { worlds: 1 }, &mut rng) {
+            apply(db(), &mut s, a).unwrap();
+        }
+        assert!(s.result.is_some());
+    }
+}

@@ -14,6 +14,10 @@ fn steps(line: &str) -> Vec<&'static str> {
         "Black Belt's Training" => vec!["Play Black Belt's Training"],
         "Premium Power Pro" => vec!["Play Premium Power Pro"],
         "Mega Brave" => vec!["Mega Brave"],
+        "Adrena-Brain: 3 counters from Dragapult ex to Fezandipiti ex" => vec!["Munkidori: Adrena", "3", "Fezandipiti"],
+        "Phantom Dive, all 6 counters on Raging Bolt ex" => vec!["Phantom Dive", "Raging", "Raging", "Raging", "Raging", "Raging", "Raging"],
+        "Boss's Orders on Fezandipiti ex" => vec!["Play Boss"],
+        "Night Joker copying Powerful Rage" => vec!["Night Joker", "Powerful Rage"],
         "Aura Jab" => vec!["Aura Jab"],
         "Maximum Drilling" => vec!["Maximum Drilling"],
         "Cosmic Beam" => vec!["Cosmic Beam"],
@@ -25,23 +29,17 @@ fn steps(line: &str) -> Vec<&'static str> {
 #[test]
 fn rules_checks() {
     let all: Vec<Value> = serde_json::from_str(include_str!("data/rules-checks.json")).unwrap();
-    let mut skipped = vec![];
     for c in &all {
         let id = c["id"].as_str().unwrap();
-        // Cards the engine does not have yet.
-        if c["position"].to_string().split('"').any(|k| k.contains('-') && k[..3].chars().all(|c| c.is_ascii_uppercase()) && db().id(k).is_err()) {
-            skipped.push(id);
-            continue;
-        }
         let mut t = T::new(c["position"].clone());
-        let (foe, before) = (t.act(1).uid(), t.prizes(0));
+        let before = t.prizes(0);
         for l in c["line"].as_array().unwrap() {
             for s in steps(l.as_str().unwrap()) {
                 t.go(s);
             }
         }
         let e = &c["expect"];
-        assert_eq!(t.damage(foe) as i64, e["damage"].as_i64().unwrap(), "{id}: damage");
+        assert_eq!(t.damage() as i64, e["damage"].as_i64().unwrap(), "{id}: damage");
         assert_eq!((before - t.prizes(0)) as i64, e["prizesTaken"].as_i64().unwrap(), "{id}: prizes");
         let ko: Vec<String> = t.ev.iter().filter(|e| e.e == "ko").map(|e| db().get(e.card.unwrap()).key.clone()).collect();
         assert_eq!(serde_json::json!(ko), e["knockedOut"], "{id}: Knock Outs");
@@ -53,5 +51,4 @@ fn rules_checks() {
             assert_eq!(b.dmg as i64, d.as_i64().unwrap(), "{id}: {k}");
         }
     }
-    assert_eq!(skipped, ["puzzle-dragapult-win", "puzzle-zoroark-win"]);
 }

@@ -23,7 +23,11 @@ pub const POLICIES: [(&str, &str, &str, Policy); 4] = [
     ("search-strong", "Strong", "Like Normal with four times more tries.", Policy::Search { worlds: 24 }),
 ];
 
+/// A bot by id. "search:N" sets the number of worlds.
 pub fn policy(id: &str) -> Option<Policy> {
+    if let Some(n) = id.strip_prefix("search:") {
+        return n.parse().ok().filter(|n| *n > 0).map(|worlds| Policy::Search { worlds });
+    }
     POLICIES.iter().find(|p| p.0 == id).map(|p| p.3)
 }
 
@@ -163,6 +167,8 @@ fn worth(db: &CardDb, s: &State, p: u8, k: Option<&Poke>, d: &CardDef, n: usize)
         Some(Atk::MetallicHammer) => 300,
         Some(Atk::CosmicBeam) => if s.pl(p).bench.iter().any(|b| s.pdef(db, b).name == "Lunatone") { 70 } else { 0 },
         Some(Atk::AuraJab) => 130 + 20 * s.count(db, &s.pl(p).discard, |c| c.is_energy_of(Ty::Fighting)).min(3) as i32,
+        Some(Atk::PowerfulRage) => 2 * k.map_or(0, |k| k.dmg),
+        Some(Atk::SyrupStorm) => 30 + 30 * s.pl(p).pokes().map(|x| x.energy.len()).sum::<usize>() as i32,
         Some(Atk::ItchyPollen) => 45,
         Some(Atk::CallForFamily | Atk::Ascension | Atk::BouncyCharge) => 40,
         Some(Atk::DestinedFight) => 150,
@@ -376,7 +382,9 @@ fn main_move(db: &CardDb, s: &State, a: Action) -> f32 {
             Some(Ab::MetallicSignal) => 88.0,
             Some(Ab::MetalMaker) => draws(87.0),
             Some(Ab::ReconDirective) => draws(86.0),
-            Some(Ab::TealDance) => 84.0,
+            Some(Ab::TealDance | Ab::RipeningCharge) => 84.0,
+            // Costs a Prize card, so only the search bot finds the good moments.
+            Some(Ab::CursedBlast) => -2.0,
             _ => draws(70.0),
         },
         Action::HandAbility { .. } => 80.0,
@@ -434,7 +442,7 @@ fn main_move(db: &CardDb, s: &State, a: Action) -> f32 {
                 Tr::Lillies => draws(61.0 - 3.0 * (me.hand.len() as f32 - 3.0)),
                 Tr::Judge => draws(50.0 - 4.0 * (me.hand.len() as f32 - 3.0) + op.hand.len() as f32),
                 Tr::Surfer => 48.0 - 4.0 * me.hand.len() as f32 + 12.0,
-                Tr::Crispin => 59.0,
+                Tr::Crispin | Tr::Janine => 59.0,
                 Tr::Rosa => 60.0,
                 Tr::Petrel | Tr::Brock | Tr::Cyrano | Tr::Hilda | Tr::Colress => 55.0,
                 Tr::Codebreaking => if low_deck { -2.0 } else { 46.0 },
