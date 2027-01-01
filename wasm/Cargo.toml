@@ -1,0 +1,17 @@
+[package]
+name = "lantern-wasm"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Browser bindings for the lantern engine"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+lantern-engine = { path = "../engine" }
+serde_json = "1"
+wasm-bindgen = "0.2"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

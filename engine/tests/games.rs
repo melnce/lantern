@@ -1,0 +1,102 @@
+//! Whole games: saving, hiding, replaying.
+mod common;
+use common::*;
+use lantern_engine::{apply, bot, legal_actions, new_game, position, rng::Rng, state::*, view, GameOptions};
+
+fn play(seed: u64, a: usize, b: usize, mut each: impl FnMut(&State)) -> State {
+    let d = |i: usize| db().deck(&db().decks[i].id).unwrap();
+    let (mut s, _) = new_game(db(), seed, &d(a), &d(b), GameOptions::default()).unwrap();
+    let mut rng = Rng::new(seed);
+    // Random and sensible moves mixed, to reach odd positions as well as real ones.
+    while s.phase != Phase::Over {
+        each(&s);
+        let p = if rng.below(3) == 0 { bot::Policy::Random } else { bot::Policy::Rules };
+        let (act, _) = bot::choose(db(), &s, p, &mut rng).unwrap();
+        apply(db(), &mut s, act).unwrap();
+        position::check(db(), &s).unwrap();
+        for p in 0..2 {
+            let n = (0..s.cards.len()).filter(|&i| s.owner(i as u8) == p).count();
+            assert_eq!(n, 60);
+        }
+    }
+    each(&s);
+    s
+}
+
+#[test]
+fn a_saved_game_goes_on_exactly_the_same() {
+    for g in 0..14u64 {
+        play(g, g as usize % 7, (g as usize + 3) % 7, |s| {
+            let t = position::load(db(), &position::save(db(), s)).unwrap();
+            assert_eq!(s, &t);
+            if let Some(&a) = legal_actions(db(), s).last() {
+                let (mut x, mut y) = (s.clone(), t);
+                apply(db(), &mut x, a).unwrap();
+                apply(db(), &mut y, a).unwrap();
+                assert_eq!(x, y);
+            }
+        });
+    }
+}
+
+#[test]
+fn a_dealt_world_looks_the_same_to_the_viewer() {
+    for g in 0..14u64 {
+        let mut n = 0;
+        play(100 + g, g as usize % 7, (g as usize + 2) % 7, |s| {
+            n += 1;
+            for p in 0..2u8 {
+                let w = position::determinize(s, p, n);
+                let pokes_face_down = s.phase == Phase::Setup;
+                let (a, b) = (view::view(db(), s, Some(p)), view::view(db(), &w, Some(p)));
+                if !pokes_face_down {
+                    assert_eq!(a, b);
+                }
+                // Same cards on each side.
+                for q in 0..2u8 {
+                    let ids = |s: &State| {
+                        let mut v: Vec<_> = (0..s.cards.len()).filter(|&i| s.owner(i as u8) == q).map(|i| s.cards[i]).collect();
+                        v.sort();
+                        v
+                    };
+                    assert_eq!(ids(s), ids(&w));
+                }
+                // The player to act has the same moves, and each of them still works.
+                if s.to_act() == Some(p) && !pokes_face_down {
+                    let l = legal_actions(db(), s);
+                    assert_eq!(l, legal_actions(db(), &w));
+                    for a in l {
+                        apply(db(), &mut w.clone(), a).unwrap();
+                    }
+                }
+            }
+        });
+    }
+}
+
+#[test]
+fn the_opponents_hand_is_hidden() {
+    let d = db().deck("03-dragapult").unwrap();
+    let (s, _) = new_game(db(), 3, &d, &d, GameOptions { first: Some(0) }).unwrap();
+    let v = view::view(db(), &s, Some(0));
+    assert!(v["players"][1]["hand"].as_array().unwrap().iter().all(|c| c["key"].is_null()));
+    assert!(v["players"][0]["hand"].as_array().unwrap().iter().all(|c| c["key"].is_string()));
+    assert!(v["players"][0]["deck"].as_array().unwrap().iter().all(|c| c["key"].is_null()));
+}
+
+#[test]
+fn an_illegal_action_changes_nothing() {
+    let d = db().deck("01-mega-lucario").unwrap();
+    let (mut s, _) = new_game(db(), 3, &d, &d, GameOptions { first: Some(0) }).unwrap();
+    let before = s.clone();
+    assert!(apply(db(), &mut s, Action::Attack { n: 0 }).is_err());
+    assert_eq!(s, before);
+}
+
+#[test]
+fn deck_lists_can_be_pasted() {
+    let text = "Pokémon: 4\n4 Dreepy TWM 128\n\nTrainer: 0\nEnergy: 56\n56 Basic Psychic Energy SVE 5\nTotal Cards: 60\n";
+    assert_eq!(db().deck(text).unwrap().len(), 60);
+    assert!(db().deck("4 Dreepy TWM 128").unwrap_err().contains("60 cards"));
+    assert!(db().deck("1 Pikachu XYZ 1").unwrap_err().contains("Pikachu"));
+}

@@ -1,0 +1,1699 @@
+[
+ {
+  "id": "puzzle-lucario-win",
+  "source": "https://tcg-showdown.com/puzzles/lucario-one-supporter/",
+  "checks": "Two +damage effects stack; Mega ex gives 3 Prizes",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [
+      "MEG-124",
+      "JTG-143",
+      "MEG-114",
+      "MEE-14"
+     ],
+     "deck": "01-mega-lucario",
+     "prizes": 3,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-76",
+       "MEG-77"
+      ],
+      "energy": [
+       "MEE-14",
+       "MEE-14"
+      ],
+      "tools": [],
+      "damage": 120,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-76"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "02-mega-excadrill",
+     "prizes": 2,
+     "discard": [],
+     "active": {
+      "cards": [
+       "PBL-46",
+       "PBL-65"
+      ],
+      "energy": [
+       "MEE-16",
+       "MEE-16",
+       "MEE-16"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "BLK-67"
+       ],
+       "energy": [
+        "MEE-16"
+       ],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Black Belt's Training",
+   "Premium Power Pro",
+   "Mega Brave"
+  ],
+  "expect": {
+   "damage": 340,
+   "knockedOut": [
+    "PBL-65"
+   ],
+   "prizesTaken": 3,
+   "winner": 0
+  }
+ },
+ {
+  "id": "puzzle-dragapult-win",
+  "source": "https://tcg-showdown.com/puzzles/dragapult-4-prize-dive/",
+  "checks": "Moving damage counters, free placement of bench counters, two Knock Outs from one attack",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [
+      "SFA-20",
+      "POR-76",
+      "MEG-131"
+     ],
+     "deck": "03-dragapult",
+     "prizes": 4,
+     "discard": [],
+     "active": {
+      "cards": [
+       "TWM-128",
+       "TWM-129",
+       "TWM-130"
+      ],
+      "energy": [
+       "MEE-10",
+       "MEE-13"
+      ],
+      "tools": [],
+      "damage": 60,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "TWM-95"
+       ],
+       "energy": [
+        "MEE-15"
+       ],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "SFA-18",
+        "SFA-19"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "TWM-128",
+        "TWM-129"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "05-basic-box",
+     "prizes": 1,
+     "discard": [],
+     "active": {
+      "cards": [
+       "ASC-142"
+      ],
+      "energy": [
+       "MEE-13"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "TEF-123"
+       ],
+       "energy": [
+        "MEE-12",
+        "MEE-14"
+       ],
+       "tools": [],
+       "damage": 180,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "TWM-25"
+       ],
+       "energy": [
+        "MEE-9"
+       ],
+       "tools": [],
+       "damage": 30,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Adrena-Brain: 3 counters from Dragapult ex to Fezandipiti ex",
+   "Phantom Dive, all 6 counters on Raging Bolt ex"
+  ],
+  "expect": {
+   "damage": 200,
+   "knockedOut": [
+    "ASC-142",
+    "TEF-123"
+   ],
+   "prizesTaken": 4,
+   "winner": 0
+  }
+ },
+ {
+  "id": "puzzle-zoroark-win",
+  "source": "https://tcg-showdown.com/puzzles/zoroark-night-joker/",
+  "checks": "A copied attack uses the attacker's own damage counters and ignores the copied attack's Energy cost",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [
+      "MEG-114",
+      "JTG-153",
+      "MEE-15"
+     ],
+     "deck": "04-ns-zoroark",
+     "prizes": 2,
+     "discard": [
+      "MEE-12"
+     ],
+     "active": {
+      "cards": [
+       "JTG-97",
+       "JTG-98"
+      ],
+      "energy": [
+       "MEE-15",
+       "MEE-15"
+      ],
+      "tools": [],
+      "damage": 90,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "JTG-116"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "03-dragapult",
+     "prizes": 1,
+     "discard": [],
+     "active": {
+      "cards": [
+       "SCR-12",
+       "SCR-13",
+       "SCR-14"
+      ],
+      "energy": [
+       "MEE-9",
+       "MEE-9",
+       "MEE-9"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "ASC-142"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 30,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Boss's Orders on Fezandipiti ex",
+   "Night Joker copying Powerful Rage"
+  ],
+  "expect": {
+   "damage": 180,
+   "knockedOut": [
+    "ASC-142"
+   ],
+   "prizesTaken": 2,
+   "winner": 0
+  }
+ },
+ {
+  "id": "weakness-after-bonus",
+  "source": "Written for this project from the card texts",
+  "checks": "+30 is added before Weakness doubles",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [
+      "MEG-124"
+     ],
+     "deck": "01-mega-lucario",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-76",
+       "MEG-77"
+      ],
+      "energy": [
+       "MEE-14"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-76"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "05-basic-box",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-104"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "POR-62"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Premium Power Pro",
+   "Aura Jab"
+  ],
+  "expect": {
+   "damage": 320,
+   "knockedOut": [
+    "MEG-104"
+   ],
+   "prizesTaken": 3
+  }
+ },
+ {
+  "id": "weakness-no-bonus",
+  "source": "Written for this project from the card texts",
+  "checks": "Same attack without the bonus falls 40 short",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [],
+     "deck": "01-mega-lucario",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-76",
+       "MEG-77"
+      ],
+      "energy": [
+       "MEE-14"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-76"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "05-basic-box",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-104"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "POR-62"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Aura Jab"
+  ],
+  "expect": {
+   "damage": 260,
+   "knockedOut": [],
+   "prizesTaken": 0
+  }
+ },
+ {
+  "id": "lucario-zoroark-short",
+  "source": "Written for this project from the card texts",
+  "checks": "270 into 280 HP leaves 10",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [],
+     "deck": "01-mega-lucario",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-76",
+       "MEG-77"
+      ],
+      "energy": [
+       "MEE-14",
+       "MEE-14"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-76"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "04-ns-zoroark",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "JTG-97",
+       "JTG-98"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "JTG-97"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Mega Brave"
+  ],
+  "expect": {
+   "damage": 270,
+   "knockedOut": [],
+   "prizesTaken": 0
+  }
+ },
+ {
+  "id": "lucario-zoroark-ko",
+  "source": "Written for this project from the card texts",
+  "checks": "One Premium Power Pro is enough",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [
+      "MEG-124"
+     ],
+     "deck": "01-mega-lucario",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-76",
+       "MEG-77"
+      ],
+      "energy": [
+       "MEE-14",
+       "MEE-14"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-76"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "04-ns-zoroark",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "JTG-97",
+       "JTG-98"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "JTG-97"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Premium Power Pro",
+   "Mega Brave"
+  ],
+  "expect": {
+   "damage": 300,
+   "knockedOut": [
+    "JTG-98"
+   ],
+   "prizesTaken": 2
+  }
+ },
+ {
+  "id": "gravity-mountain",
+  "source": "Written for this project from the card texts",
+  "checks": "Gravity Mountain lowers Dragapult ex from 320 to 290 HP",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [
+      "MEG-124"
+     ],
+     "deck": "01-mega-lucario",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-76",
+       "MEG-77"
+      ],
+      "energy": [
+       "MEE-14",
+       "MEE-14"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-76"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "03-dragapult",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "TWM-128",
+       "TWM-129",
+       "TWM-130"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "TWM-128"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ],
+   "stadium": {
+    "card": "SSP-177",
+    "owner": 0
+   }
+  },
+  "line": [
+   "Premium Power Pro",
+   "Mega Brave"
+  ],
+  "expect": {
+   "damage": 300,
+   "knockedOut": [
+    "TWM-130"
+   ],
+   "prizesTaken": 2
+  }
+ },
+ {
+  "id": "excadrill-short",
+  "source": "Written for this project from the card texts",
+  "checks": "2 extra Energy gives 330, 10 short of 340",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [],
+     "deck": "02-mega-excadrill",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "PBL-46",
+       "PBL-65"
+      ],
+      "energy": [
+       "MEE-16",
+       "MEE-16",
+       "MEE-16",
+       "MEE-16",
+       "MEE-16"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "TEF-113"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "01-mega-lucario",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-76",
+       "MEG-77"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-76"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Maximum Drilling"
+  ],
+  "expect": {
+   "damage": 330,
+   "knockedOut": [],
+   "prizesTaken": 0
+  }
+ },
+ {
+  "id": "excadrill-kieran",
+  "source": "Written for this project from the card texts",
+  "checks": "Kieran adds 30 against an ex",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [
+      "TWM-154"
+     ],
+     "deck": "02-mega-excadrill",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "PBL-46",
+       "PBL-65"
+      ],
+      "energy": [
+       "MEE-16",
+       "MEE-16",
+       "MEE-16",
+       "MEE-16",
+       "MEE-16"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "TEF-113"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "01-mega-lucario",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-76",
+       "MEG-77"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-76"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Kieran: +30 damage",
+   "Maximum Drilling"
+  ],
+  "expect": {
+   "damage": 360,
+   "knockedOut": [
+    "MEG-77"
+   ],
+   "prizesTaken": 3
+  }
+ },
+ {
+  "id": "solrock-ignores-weakness",
+  "source": "Written for this project from the card texts",
+  "checks": "Cosmic Beam does not double into Weakness",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [],
+     "deck": "01-mega-lucario",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-75"
+      ],
+      "energy": [
+       "MEE-14"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-74"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "05-basic-box",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-104"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "POR-62"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Cosmic Beam"
+  ],
+  "expect": {
+   "damage": 70,
+   "knockedOut": [],
+   "prizesTaken": 0
+  }
+ },
+ {
+  "id": "solrock-needs-lunatone",
+  "source": "Written for this project from the card texts",
+  "checks": "Without Lunatone on the Bench the attack does nothing",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [],
+     "deck": "01-mega-lucario",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-75"
+      ],
+      "energy": [
+       "MEE-14"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-76"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "05-basic-box",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-104"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "POR-62"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Cosmic Beam"
+  ],
+  "expect": {
+   "damage": 0,
+   "knockedOut": [],
+   "prizesTaken": 0
+  }
+ },
+ {
+  "id": "crustle-blocks-ex",
+  "source": "Written for this project from the card texts",
+  "checks": "Crustle prevents all damage from a Pokémon ex, also for a copied attack",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [],
+     "deck": "04-ns-zoroark",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "JTG-97",
+       "JTG-98"
+      ],
+      "energy": [
+       "MEE-15",
+       "MEE-15"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "ASC-155"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "07-crustle",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "DRI-11",
+       "DRI-12"
+      ],
+      "energy": [
+       "POR-86"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "DRI-11"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Night Joker copying Rampaging Thunder"
+  ],
+  "expect": {
+   "damage": 0,
+   "knockedOut": [],
+   "prizesTaken": 0
+  }
+ },
+ {
+  "id": "shred-through-crustle",
+  "source": "Written for this project from the card texts",
+  "checks": "Shred ignores effects on the Active, so Crustle takes 70",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [],
+     "deck": "04-ns-zoroark",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "JTG-97",
+       "JTG-98"
+      ],
+      "energy": [
+       "MEE-15",
+       "MEE-15"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "ASC-155"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "07-crustle",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "DRI-11",
+       "DRI-12"
+      ],
+      "energy": [
+       "POR-86"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "DRI-11"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Night Joker copying Shred"
+  ],
+  "expect": {
+   "damage": 70,
+   "knockedOut": [],
+   "prizesTaken": 0
+  }
+ },
+ {
+  "id": "mochi-gravity-ko",
+  "source": "Written for this project from the card texts",
+  "checks": "Binding Mochi adds 40 only while Poisoned: 290 into a 290 HP Dragapult ex",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [],
+     "deck": "04-ns-zoroark",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "JTG-97",
+       "JTG-98"
+      ],
+      "energy": [
+       "MEE-15",
+       "MEE-15"
+      ],
+      "tools": [
+       "PRE-95"
+      ],
+      "damage": 0,
+      "conditions": [
+       "Poisoned"
+      ]
+     },
+     "bench": [
+      {
+       "cards": [
+        "ASC-155"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "03-dragapult",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "TWM-128",
+       "TWM-129",
+       "TWM-130"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "TWM-128"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ],
+   "stadium": {
+    "card": "SSP-177",
+    "owner": 0
+   }
+  },
+  "line": [
+   "Night Joker copying Rampaging Thunder"
+  ],
+  "expect": {
+   "damage": 290,
+   "knockedOut": [
+    "TWM-130"
+   ],
+   "prizesTaken": 2
+  }
+ },
+ {
+  "id": "clefairy-dragapult-ko",
+  "source": "Written for this project from the card texts",
+  "checks": "Fairy Zone makes Dragapult ex weak to Psychic; 7 Benched Pokémon give 160, doubled",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [],
+     "deck": "05-basic-box",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "JTG-56"
+      ],
+      "energy": [
+       "MEE-13",
+       "MEE-9"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-104"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "POR-62"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "SSP-76"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "TWM-25"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "03-dragapult",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "TWM-128",
+       "TWM-129",
+       "TWM-130"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "TWM-128"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "TWM-128"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "TWM-95"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Full Moon Rondo"
+  ],
+  "expect": {
+   "damage": 320,
+   "knockedOut": [
+    "TWM-130"
+   ],
+   "prizesTaken": 2
+  }
+ },
+ {
+  "id": "clefairy-dragapult-short",
+  "source": "Written for this project from the card texts",
+  "checks": "With 6 Benched Pokémon it is 140, doubled",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [],
+     "deck": "05-basic-box",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "JTG-56"
+      ],
+      "energy": [
+       "MEE-13",
+       "MEE-9"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-104"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "POR-62"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "SSP-76"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "03-dragapult",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "TWM-128",
+       "TWM-129",
+       "TWM-130"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "TWM-128"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "TWM-128"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "TWM-95"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Full Moon Rondo"
+  ],
+  "expect": {
+   "damage": 280,
+   "knockedOut": [],
+   "prizesTaken": 0
+  }
+ },
+ {
+  "id": "shaymin-does-not-stop-counters",
+  "source": "Written for this project from the card texts",
+  "checks": "Flower Curtain stops damage, not placed damage counters",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [],
+     "deck": "03-dragapult",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "TWM-128",
+       "TWM-129",
+       "TWM-130"
+      ],
+      "energy": [
+       "MEE-10",
+       "MEE-13"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "TWM-128"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "01-mega-lucario",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-76",
+       "MEG-77"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "MEG-76"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      },
+      {
+       "cards": [
+        "DRI-10"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Phantom Dive, all 6 counters on Riolu"
+  ],
+  "expect": {
+   "damage": 200,
+   "knockedOut": [],
+   "prizesTaken": 0,
+   "benchDamage": {
+    "MEG-76": 60
+   }
+  }
+ },
+ {
+  "id": "mist-energy-stops-counters",
+  "source": "Written for this project from the card texts",
+  "checks": "Mist Energy prevents the effect of an attack, so no counters can be placed on that Pokémon",
+  "position": {
+   "turn": 5,
+   "active": 0,
+   "first": 0,
+   "seed": "1",
+   "players": [
+    {
+     "hand": [],
+     "deck": "03-dragapult",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "TWM-128",
+       "TWM-129",
+       "TWM-130"
+      ],
+      "energy": [
+       "MEE-10",
+       "MEE-13"
+      ],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "TWM-128"
+       ],
+       "energy": [],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    },
+    {
+     "hand": [],
+     "deck": "07-crustle",
+     "prizes": 6,
+     "discard": [],
+     "active": {
+      "cards": [
+       "MEG-104"
+      ],
+      "energy": [],
+      "tools": [],
+      "damage": 0,
+      "conditions": []
+     },
+     "bench": [
+      {
+       "cards": [
+        "DRI-11"
+       ],
+       "energy": [
+        "TEF-161"
+       ],
+       "tools": [],
+       "damage": 0,
+       "conditions": []
+      }
+     ]
+    }
+   ]
+  },
+  "line": [
+   "Phantom Dive, counters aimed at Dwebble"
+  ],
+  "expect": {
+   "damage": 200,
+   "knockedOut": [],
+   "prizesTaken": 0,
+   "benchDamage": {
+    "DRI-11": 0
+   }
+  }
+ }
+]
