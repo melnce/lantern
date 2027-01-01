@@ -102,7 +102,8 @@ fn can_use(db: &CardDb, s: &State, p: u8, k: &Poke) -> bool {
             d.is_type(Ty::Darkness) && d.name != "Pecharunt ex"
         }),
         Ab::RunErrand => deck && me.active.as_ref().is_some_and(|a| a.uid() == k.uid()),
-        Ab::TealDance => s.count(db, &me.hand, |c| c.is_energy_of(Ty::Grass)) > 0,
+        Ab::CursedBlast => true,
+        Ab::TealDance | Ab::RipeningCharge => s.count(db, &me.hand, |c| c.is_energy_of(Ty::Grass)) > 0,
         Ab::LunarCycle => {
             deck && me.pokes().any(|x| s.pdef(db, x).name == "Solrock") && s.count(db, &me.hand, |c| c.is_energy_of(Ty::Fighting)) > 0
         }
@@ -132,6 +133,7 @@ fn can_play(db: &CardDb, s: &State, p: u8, card: Iid) -> bool {
         | Tr::FightingGong
         | Tr::Hilda
         | Tr::Colress => deck,
+        Tr::Janine => deck && me.pokes().any(|k| s.pdef(db, k).is_type(Ty::Darkness)),
         Tr::UltraBall => deck && me.hand.len() > 2,
         Tr::SecretBox => deck && me.hand.len() > 3,
         Tr::CrushingHammer => op.pokes().any(|k| !k.energy.is_empty()),

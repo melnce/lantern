@@ -36,7 +36,10 @@ fn main() {
                     apply_fast(&db, &mut s, act);
                     position::check(&db, &s).unwrap_or_else(|e| panic!("seed {seed}: {e} after {act:?}"));
                     moves += 1;
-                    if moves > 5000 { break; }
+                    if moves > 5000 {
+                        eprintln!("gave up: seed {seed}, {} against {}, turn {}, last {}", db.decks[x].id, db.decks[y].id, s.turn, lantern_engine::view::label(&db, &s, &act));
+                        break;
+                    }
                 }
                 v.push(Out { deck: [x, y], winner: s.result.and_then(|r| r.winner), reason: s.result.map(|r| r.reason), turns: s.turn, moves });
             }

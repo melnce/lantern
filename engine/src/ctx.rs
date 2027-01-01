@@ -42,6 +42,7 @@ pub struct Ctx<'a> {
     ri: usize,
     choice: Option<Choice>,
     log: bool,
+    seen: [u128; 2],
     pub ev: Vec<Event>,
     /// Boomerang Energy discarded by the running attack, and the attacker it returns to.
     pub boomerang: Vec<(Iid, Uid)>,
@@ -108,6 +109,7 @@ fn run(db: &CardDb, s: &mut State, action: Action, log: bool) -> Vec<Event> {
         ri: 0,
         choice: None,
         log,
+        seen: base.known,
         ev: vec![],
         boomerang: vec![],
     };
@@ -124,6 +126,7 @@ fn run(db: &CardDb, s: &mut State, action: Action, log: bool) -> Vec<Event> {
             answers: c.answers,
             rolls: c.rolls,
             emitted: n,
+            seen: c.seen,
             choice: c.choice.expect("choice"),
         }));
     } else {
@@ -299,6 +302,7 @@ impl<'a> Ctx<'a> {
 
     pub fn show(&mut self, viewer: u8, iid: Iid) {
         self.s.known[viewer as usize] |= 1 << iid;
+        self.seen[viewer as usize] |= 1 << iid;
     }
 
     pub fn forget(&mut self, cards: &[Iid]) {

@@ -1,4 +1,4 @@
-"""Build cards/cards.json from PokemonTCG/pokemon-tcg-data and the deck lists.
+"""Build cards/cards.json from PokemonTCG/pokemon-tcg-data, the deck lists and cards/extra.txt.
 
 usage: python3 -I tools/build_cards.py <pokemon-tcg-data dir> <decks.json>
 Only printed facts are written. Effects live in engine/src/effects.rs.
@@ -12,7 +12,8 @@ for s in json.load(open(f"{src}/sets/en.json")):
     if s.get("ptcgoCode") and s["releaseDate"] >= "2023/03/01":
         sets.setdefault(s["ptcgoCode"], s["id"])
 cache, out = {}, {}
-for d in json.load(open(decks)):
+extra = [dict(set=w[-2], number=w[-1]) for w in map(str.split, open(f"{root}/cards/extra.txt")) if w]
+for d in json.load(open(decks)) + [dict(cards=extra)]:
     for c in d["cards"]:
         code, num = c["set"], str(c["number"])
         key = f"{code}-{num}"

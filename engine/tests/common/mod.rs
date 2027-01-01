@@ -85,9 +85,9 @@ impl T {
     pub fn hand(&self, p: usize) -> Vec<&str> {
         self.s.players[p].hand.iter().map(|&i| self.name(i)).collect()
     }
-    /// Damage dealt to player 1's Active Pokémon so far.
-    pub fn damage(&self, uid: Uid) -> i32 {
-        self.ev.iter().filter(|e| e.e == "damage" && e.uid == Some(uid)).filter_map(|e| e.n).sum()
+    /// Attack damage dealt to player 1 so far.
+    pub fn damage(&self) -> i32 {
+        self.ev.iter().filter(|e| e.e == "damage" && e.p == Some(1)).filter_map(|e| e.n).sum()
     }
     pub fn prizes(&self, p: usize) -> usize {
         self.s.players[p].prizes.len()

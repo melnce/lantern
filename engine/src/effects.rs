@@ -38,6 +38,24 @@ pub fn play(g: &mut Ctx, p: u8, card: Iid) -> R {
             g.draw(p, 4);
             g.draw(o, 4);
         }
+        Tr::Janine => {
+            let mut l = g.uids_if(p, |_, d| d.is_type(Ty::Darkness));
+            let mut chosen = vec![];
+            while chosen.len() < 2 {
+                let Some(u) = g.ask_poke(p, Ask::AttachTo, "Janine: a Darkness Pokémon", src, &l, !chosen.is_empty())? else { break };
+                l.retain(|&x| x != u);
+                chosen.push(u);
+            }
+            for u in chosen {
+                for e in g.take_from_deck(p, "Janine: a Darkness Energy to attach", src, 1, |c| c.is_energy_of(Ty::Darkness))? {
+                    g.attach(e, u);
+                    if g.active_uid(p) == Some(u) {
+                        g.condition(u, None, true);
+                    }
+                }
+            }
+            g.shuffle(p);
+        }
         Tr::UnfairStamp => {
             shuffle_hand_in(g, p);
             shuffle_hand_in(g, o);
@@ -543,6 +561,23 @@ pub fn ability(g: &mut Ctx, p: u8, uid: Uid) -> R {
             g.attach(l[0], uid);
             g.draw(p, 1);
         }
+        Ab::RipeningCharge => {
+            let e = g.s.pl(p).hand.iter().copied().find(|&i| g.s.def(db, i).is_energy_of(Ty::Grass)).unwrap();
+            let l = g.uids(p);
+            let u = g.ask_poke(p, Ask::AttachTo, "Ripening Charge: attach a Grass Energy to", src, &l, false)?.unwrap();
+            g.from_hand(p, e);
+            g.attach(e, u);
+            g.heal(u, 30);
+        }
+        Ab::CursedBlast => {
+            let n = if g.s.pdef(db, g.s.poke(uid).unwrap()).name == "Dusknoir" { 13 } else { 5 };
+            let l = g.uids(opp(p));
+            let to = g.ask_poke(p, Ask::Damage, &format!("Cursed Blast: put {n} damage counters on"), src, &l, false)?.unwrap();
+            g.counters(to, n);
+            let hp = g.s.max_hp(db, g.s.poke(uid).unwrap());
+            let k = g.s.poke_mut(uid).unwrap();
+            k.dmg = k.dmg.max(hp);
+        }
         Ab::LunarCycle => {
             g.can_name(p, ab);
             let e = g.s.pl(p).hand.iter().copied().find(|&i| g.s.def(db, i).is_energy_of(Ty::Fighting)).unwrap();
@@ -601,6 +636,7 @@ fn hit(g: &mut Ctx, p: u8, a: Uid, to: Uid, base: i32, how: Hit) {
     if !pierce {
         let ab = s.ab(db, tgt);
         let stopped = tgt.has_fx(FxKind::Shield, s.turn)
+            || (foe && ad.stage == 0 && tgt.has_fx(FxKind::NoBasic, s.turn))
             || (!active && td.tera)
             || (foe && !active && !td.ex && s.has_ab(db, tp, Ab::FlowerCurtain))
             || (foe && ab == Some(Ab::MysteriousRockInn) && ad.ex)
@@ -846,7 +882,28 @@ pub fn attack(g: &mut Ctx, p: u8, a: Uid, card: CardId, n: usize) -> R {
                 g.to_hand(e, true);
             }
         }
-        Atk::Sob => {
+        Atk::PowerfulRage => {
+            let n = g.s.poke(a).unwrap().dmg / 10;
+            hit(g, p, a, foe, base * n, Hit::Normal);
+        }
+        Atk::CoatedAttack => {
+            hit(g, p, a, foe, base, Hit::Normal);
+            mark(g, a, FxKind::NoBasic, opp_next);
+        }
+        Atk::SyrupStorm => {
+            let n = g.s.pl(p).pokes().flat_map(|k| &k.energy).filter(|&&e| g.s.provides(db, e) == Ty::Grass).count();
+            hit(g, p, a, foe, base + 30 * n as i32, Hit::Normal);
+        }
+        Atk::ComeAndGetYou => {
+            let l = in_discard(g, p, |c| c.name == "Duskull");
+            for i in l.into_iter().take(3) {
+                if g.s.bench_space(db, p) > 0 {
+                    g.from_discard(p, i);
+                    g.to_bench(i);
+                }
+            }
+        }
+        Atk::Sob | Atk::Clutch | Atk::ShadowBind => {
             hit(g, p, a, foe, base, Hit::Normal);
             if !effect_proof(g, foe) {
                 mark(g, foe, FxKind::CantRetreat, opp_next);

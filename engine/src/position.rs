@@ -310,7 +310,10 @@ pub fn from_position(db: &CardDb, text: &str) -> Result<State, String> {
 pub fn determinize(s: &State, viewer: u8, seed: u64) -> State {
     let mut out = s.clone();
     let mut rng = Rng::new(seed);
-    let hidden = |v: &[Iid]| v.iter().copied().filter(|&i| !s.knows(viewer, i)).collect::<Vec<_>>();
+    // An open choice runs its action again from `base`, so every card seen since then has
+    // to stay the same card, even if it has been shuffled into a deck again (Run Away Draw).
+    let fixed = s.known[viewer as usize] | s.pending.as_ref().map_or(0, |p| p.seen[0] | p.seen[1]);
+    let hidden = |v: &[Iid]| v.iter().copied().filter(|&i| fixed >> i & 1 == 0).collect::<Vec<_>>();
     let me = s.pl(viewer);
     let op = s.pl(opp(viewer));
     let mut groups = vec![];
