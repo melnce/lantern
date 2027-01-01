@@ -71,6 +71,7 @@ for code, sid in sets.items():
         if key not in out and same(x) in known:
             alias[key] = known[same(x)]
 json.dump(alias, open(f"{root}/cards/printings.json", "w"), indent=0, sort_keys=True)
-lists = [{k: v for k, v in d.items() if k != "player"} for d in json.load(open(decks))]
+# No names of players: the repository is public.
+lists = [{k: re.sub(r" \((?!\d)[^)]*\)", "", v) if k == "result" else v for k, v in d.items() if k != "player"} for d in json.load(open(decks))]
 json.dump(lists, open(f"{root}/decks/decks.json", "w"), indent=1, ensure_ascii=False)
 print(len(out), "cards,", len(alias), "other printings")
